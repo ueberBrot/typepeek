@@ -31,8 +31,7 @@ Tasks: test, quality, benchmark-smoke, benchmark, agent-smoke
   --model NAME             Codex model for agent-smoke
 
 Requires Docker Sandboxes ${MIN_SBX_VERSION} or newer, sbx login, and initialized Docker network policy.
-Live benchmark and agent-smoke tasks also need a Codex login on this machine ("codex login"). They copy it into the
-sandbox, and remove both the copy and the sandbox afterwards.
+Live benchmark and agent-smoke tasks also need an OpenAI login in Docker: sbx secret set openai --oauth
 Runs use a private clone of tracked working-tree files. Stage new source files first.
 Benchmark arguments follow -- benchmark; provisioning is outside measurement.
 Live benchmark and agent-smoke tasks consume subscription usage.
@@ -150,10 +149,7 @@ if (values.cleanup !== undefined) {
             model: values.model,
             prompt: `Reply with exactly ${SMOKE_REPLY}. Do not use tools.`,
           })
-        : session.agents.command.run({
-            command,
-            usesCodexLogin: liveBenchmark,
-          });
+        : session.agents.command.run({ command });
 
     const cancel = async (): Promise<void> => {
       const outcomes = await Promise.allSettled([

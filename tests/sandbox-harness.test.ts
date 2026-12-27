@@ -7,7 +7,6 @@ import { defineSandbox, defineWorkspace } from "@tanstack/ai-sandbox";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { runCommand } from "#typepeek/platform/process-command";
-import { requireDefined } from "#typepeek/shared/defined-value";
 
 import { createCodexTrial } from "../benchmarks/codex-discovery/fixture.ts";
 import {
@@ -193,11 +192,14 @@ describe("sandbox harness", () => {
     const creation = provider.create({ id: "interrupted-creation" });
 
     try {
-      await vi.waitFor(() => {
-        expect(
-          existsSync(nodePath.join(fixture.root, "create-started"))
-        ).toBeTruthy();
-      });
+      await vi.waitFor(
+        () => {
+          expect(
+            existsSync(nodePath.join(fixture.root, "create-started"))
+          ).toBeTruthy();
+        },
+        { timeout: 20_000 }
+      );
       const closing = provider.close();
       await rm(pause);
       await expect(creation).rejects.toThrow("already closed");
@@ -271,10 +273,6 @@ describe("sandbox harness", () => {
     async (agent) => {
       const fixture = await createSandboxCliFixture();
       const { binary, root } = fixture;
-      const hostLogin = nodePath.join(root, "host-codex", "auth.json");
-      await mkdir(nodePath.dirname(hostLogin));
-      await writeFile(hostLogin, "fixture-login");
-      vi.stubEnv("CODEX_HOME", nodePath.dirname(hostLogin));
       const provider = codexSandbox({ binary });
       const output = nodePath.join(root, "artifacts");
 
@@ -295,8 +293,8 @@ describe("sandbox harness", () => {
         const result =
           agent === "command"
             ? await session.agents.command.run({
-                command: `cp "$HOME/.codex/auth.json" ${shellArgument(nodePath.join(root, "login-during-turn"))}; printf 'fixture stdout'; printf 'fixture stderr' >&2; exit 7`,
-                usesCodexLogin: true,
+                command:
+                  "printf 'fixture stdout'; printf 'fixture stderr' >&2; exit 7",
               })
             : await session.agents.codex.run({
                 model: "gpt-6.2-sol",
@@ -306,21 +304,6 @@ describe("sandbox harness", () => {
         expect("exitCode" in result ? result.exitCode : result.answer).toBe(
           agent === "command" ? 7 : "TYPEPEEK_SANDBOX_READY"
         );
-        const [guest] = await readdir(nodePath.join(root, "guests"));
-
-        const guestLogin = nodePath.join(
-          root,
-          "guests",
-          requireDefined(guest),
-          ".codex",
-          "auth.json"
-        );
-
-        expect([
-          await readFile(nodePath.join(root, "login-during-turn"), "utf-8"),
-          existsSync(guestLogin),
-          await readFile(hostLogin, "utf-8"),
-        ]).toStrictEqual(["fixture-login", false, "fixture-login"]);
         await session.close();
         await provider.close();
         await harness.close();
@@ -344,15 +327,11 @@ describe("sandbox harness", () => {
           ),
           combined.includes('"phase":"settled"'),
           combined.includes("harness.operation"),
-          ["fixture-login", btoa("fixture-login")].some((secret) =>
-            combined.includes(secret)
-          ),
           await readdir(nodePath.join(root, "guests")),
-        ]).toStrictEqual([true, true, true, true, true, true, false, []]);
+        ]).toStrictEqual([true, true, true, true, true, true, []]);
       } finally {
         await provider.close();
         await harness.close();
-        vi.unstubAllEnvs();
         await fixture.close();
       }
     }

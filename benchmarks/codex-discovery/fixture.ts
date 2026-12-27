@@ -19,7 +19,6 @@ import { Predicate, Schema } from "effect";
 import { runCommand } from "#typepeek/platform/process-command";
 import { decodeJson } from "#typepeek/shared/json-data";
 
-import { codexLoginFile } from "../support/codex-login.ts";
 import type { CodexCondition } from "./scenarios.ts";
 
 const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
@@ -132,7 +131,10 @@ export const createCodexFixture =
         );
       }
 
-      const authentication = codexLoginFile();
+      const authentication = nodePath.join(
+        process.env["CODEX_HOME"] ?? nodePath.join(homedir(), ".codex"),
+        "auth.json"
+      );
 
       if (existsSync(authentication)) {
         await symlink(authentication, nodePath.join(codexHome, "auth.json"));

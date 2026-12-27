@@ -101,7 +101,7 @@ export const codexSandbox = (
 
     if (input.env !== undefined && Object.keys(input.env).length > 0) {
       throw new Error(
-        "Codex sandboxes use the lent Codex login, not environment variables."
+        "Codex sandboxes use the login that Docker stores, not environment variables."
       );
     }
 

@@ -94,7 +94,10 @@ describe("compiler identity and distribution", () => {
           nodePath.join(sdk, "lib", "platform.js"),
           embedded
             ? 'throw new Error("Compiled runtime must not load platform code from disk.");'
-            : `export const getPlatformPackageName = () => ${JSON.stringify(selected)};`
+            : `export const getPlatformPackageName = ({ childProcess, fs }) => {
+                if (!childProcess.execFileSync || !fs.readFileSync) throw new Error("Expected Node modules.");
+                return ${JSON.stringify(selected)};
+              };`
         );
 
         await Promise.all(

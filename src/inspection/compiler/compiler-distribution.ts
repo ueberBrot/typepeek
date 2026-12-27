@@ -4,9 +4,16 @@ import { Effect, FileSystem, Predicate, Schema } from "effect";
 import { createRequire } from "#typepeek/platform/node-module";
 import { platformPath as path } from "#typepeek/platform/platform-path";
 
+/** The Node modules that the SDK uses to tell glibc from musl on Linux. */
+interface SdkPlatformModules {
+  readonly childProcess: unknown;
+  readonly fs: unknown;
+}
+
 const sdkPlatformSchema = Schema.Struct({
-  getPlatformPackageName: Schema.declare((input): input is () => string =>
-    Predicate.isFunction(input)
+  getPlatformPackageName: Schema.declare(
+    (input): input is (modules: SdkPlatformModules) => string =>
+      Predicate.isFunction(input)
   ),
 });
 
@@ -30,6 +37,8 @@ const sdkPlatformPackage = Effect.fnUntraced(function* sdkPlatformPackage(
     "platform.js"
   );
 
+  const load = createRequire(sdkManifest);
+
   const sdkPlatform = yield* Effect.try({
     catch: (cause) =>
       CompilerDistributionError.make({
@@ -37,7 +46,7 @@ const sdkPlatformPackage = Effect.fnUntraced(function* sdkPlatformPackage(
         message: "The TSRS platform module could not be loaded.",
       }),
     try: () => {
-      const loaded: unknown = createRequire(sdkManifest)(platformFile);
+      const loaded: unknown = load(platformFile);
 
       return loaded;
     },
@@ -46,7 +55,12 @@ const sdkPlatformPackage = Effect.fnUntraced(function* sdkPlatformPackage(
   const { getPlatformPackageName } =
     yield* Schema.decodeUnknownEffect(sdkPlatformSchema)(sdkPlatform);
 
-  return yield* Schema.decodeEffect(Schema.String)(getPlatformPackageName());
+  return yield* Schema.decodeEffect(Schema.String)(
+    getPlatformPackageName({
+      childProcess: load("node:child_process"),
+      fs: load("node:fs"),
+    })
+  );
 });
 
 export const resolveCompilerLibraryDirectory = Effect.fnUntraced(

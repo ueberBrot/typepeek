@@ -8,11 +8,9 @@ import {
 import { memoryPersistence } from "@tanstack/ai-persistence";
 import type { SandboxDefinition, SandboxHandle } from "@tanstack/ai-sandbox";
 import { withSandbox } from "@tanstack/ai-sandbox";
-import { mountHostLogin } from "@tanstack/ai-sandbox/host-login";
 import { otelMiddleware } from "@tanstack/ai/middlewares/otel";
 import { Schema } from "effect";
 
-import { codexLoginFile } from "../support/codex-login.ts";
 import type { createHarnessArtifacts } from "./artifacts.ts";
 import { createHarnessTraces } from "./traces.ts";
 
@@ -21,18 +19,6 @@ export interface HarnessExecution {
   readonly sandbox: SandboxDefinition;
   readonly runId: string;
 }
-
-/**
- * Copies this machine's Codex login into the sandbox. Releasing it returns a
- * refreshed token to this machine and removes the copy.
- */
-const lendCodexLogin = async (handle: SandboxHandle) =>
-  await mountHostLogin(handle, {
-    connectCommand: "codex login",
-    hostPath: codexLoginFile(),
-    label: "Codex",
-    sandboxHomePath: ".codex/auth.json",
-  });
 
 const captureCommand = async (
   handle: SandboxHandle,
@@ -97,10 +83,7 @@ export const createTestHarness = (execution: HarnessExecution) => {
   const command = defineAgent({
     description: "Run a test or benchmark command inside the sandbox.",
     inputSchema: Schema.toStandardSchemaV1(
-      Schema.Struct({
-        command: Schema.String,
-        usesCodexLogin: Schema.Boolean,
-      })
+      Schema.Struct({ command: Schema.String })
     ),
     name: "command",
     run: async (context) => {
@@ -117,26 +100,18 @@ export const createTestHarness = (execution: HarnessExecution) => {
         id: handle.id,
       });
 
-      const login = context.input.usesCodexLogin
-        ? await lendCodexLogin(handle)
-        : undefined;
-
-      try {
-        return await captureCommand(
-          handle,
-          context.input.command,
-          artifacts,
-          context.abortSignal
-        );
-      } finally {
-        await login?.release();
-      }
+      return await captureCommand(
+        handle,
+        context.input.command,
+        artifacts,
+        context.abortSignal
+      );
     },
   });
 
   const codex = defineAgent({
     description:
-      "Verify a sandboxed Codex turn using this machine's Codex login.",
+      "Verify a sandboxed Codex turn using the OpenAI login that Docker stores.",
     inputSchema: Schema.toStandardSchemaV1(
       Schema.Struct({ model: Schema.String, prompt: Schema.String })
     ),
@@ -144,8 +119,9 @@ export const createTestHarness = (execution: HarnessExecution) => {
     run: async (context) => {
       const result = await context.chat({
         adapter: codexText(context.input.model, {
-          // Lends this machine's `codex login` to the sandbox for one turn.
-          authMode: "host",
+          // Docker's proxy adds the OpenAI login that `sbx` stores. Its Codex
+          // configuration rejects a login file copied from this machine ("host").
+          authMode: "api-key",
           webSearchMode: "disabled",
         }),
         debug: { logger: artifacts.logger },
