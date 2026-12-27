@@ -63,6 +63,23 @@ describe
         private: true,
       })
     );
+
+    if (packageManager.manager === "pnpm") {
+      // npm receives the platform packages only at release, and pnpm fails when an
+      // optional package is missing there. Use this host's tarball and skip the others.
+      await writeFile(
+        nodePath.join(workspace, "pnpm-workspace.yaml"),
+        JSON.stringify({
+          ignoredOptionalDependencies: ["typepeek-*", `!${nativeName}`],
+          overrides: {
+            [nativeName]: localPackageSpecifier(
+              nodePath.resolve(nativePackage)
+            ),
+          },
+        })
+      );
+    }
+
     await installDeclaredPackages({
       packageManager,
       cacheRoot: workspace,
