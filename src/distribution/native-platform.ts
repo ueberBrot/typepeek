@@ -12,15 +12,15 @@ export const nativePackageName = (
   }
 
   if (platform === "darwin") {
-    return `typepeek-darwin-${architecture}`;
+    return `@ueberbrot/typepeek-darwin-${architecture}`;
   }
 
   if (platform === "linux") {
-    return `typepeek-linux-${architecture}-${libc}`;
+    return `@ueberbrot/typepeek-linux-${architecture}-${libc}`;
   }
 
   return platform === "win32" && architecture === "x64"
-    ? "typepeek-win32-x64"
+    ? "@ueberbrot/typepeek-win32-x64"
     : undefined;
 };
 

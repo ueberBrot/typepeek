@@ -42,59 +42,59 @@
         "vitest": "5.1.2",
       },
       "optionalDependencies": {
-        "typepeek-darwin-arm64": "workspace:*",
-        "typepeek-darwin-x64": "workspace:*",
-        "typepeek-linux-arm64-gnu": "workspace:*",
-        "typepeek-linux-arm64-musl": "workspace:*",
-        "typepeek-linux-x64-gnu": "workspace:*",
-        "typepeek-linux-x64-musl": "workspace:*",
-        "typepeek-win32-x64": "workspace:*",
+        "@ueberbrot/typepeek-darwin-arm64": "workspace:*",
+        "@ueberbrot/typepeek-darwin-x64": "workspace:*",
+        "@ueberbrot/typepeek-linux-arm64-gnu": "workspace:*",
+        "@ueberbrot/typepeek-linux-arm64-musl": "workspace:*",
+        "@ueberbrot/typepeek-linux-x64-gnu": "workspace:*",
+        "@ueberbrot/typepeek-linux-x64-musl": "workspace:*",
+        "@ueberbrot/typepeek-win32-x64": "workspace:*",
       },
     },
     "packages/typepeek-darwin-arm64": {
-      "name": "typepeek-darwin-arm64",
+      "name": "@ueberbrot/typepeek-darwin-arm64",
       "version": "0.6.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-darwin-x64": {
-      "name": "typepeek-darwin-x64",
+      "name": "@ueberbrot/typepeek-darwin-x64",
       "version": "0.6.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-arm64-gnu": {
-      "name": "typepeek-linux-arm64-gnu",
+      "name": "@ueberbrot/typepeek-linux-arm64-gnu",
       "version": "0.6.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-arm64-musl": {
-      "name": "typepeek-linux-arm64-musl",
+      "name": "@ueberbrot/typepeek-linux-arm64-musl",
       "version": "0.6.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-x64-gnu": {
-      "name": "typepeek-linux-x64-gnu",
+      "name": "@ueberbrot/typepeek-linux-x64-gnu",
       "version": "0.6.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-x64-musl": {
-      "name": "typepeek-linux-x64-musl",
+      "name": "@ueberbrot/typepeek-linux-x64-musl",
       "version": "0.6.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-win32-x64": {
-      "name": "typepeek-win32-x64",
+      "name": "@ueberbrot/typepeek-win32-x64",
       "version": "0.6.0",
       "dependencies": {
         "tsrs": "7.1.0",
@@ -517,6 +517,20 @@
     "@typescript-eslint/utils": ["@typescript-eslint/utils@8.56.1", "", { "dependencies": { "@eslint-community/eslint-utils": "4.10.1", "@typescript-eslint/scope-manager": "8.56.1", "@typescript-eslint/types": "8.56.1", "@typescript-eslint/typescript-estree": "8.56.1" }, "peerDependencies": { "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0", "typescript": ">=4.8.4 <6.0.0" } }, "sha512-HPAVNIME3tABJ61siYlHzSWCGtOoeP2RTIaHXFMPqjrQKCGB9OgUVdiNgH7TJS2JNIQ5qQ4RsAUDuGaGme/KOA=="],
 
     "@typescript-eslint/visitor-keys": ["@typescript-eslint/visitor-keys@8.72.1", "", { "dependencies": { "@typescript-eslint/types": "8.72.1", "eslint-visitor-keys": "5.0.1" } }, "sha512-SB8xqipSzZHUePCCLNeYxqnxq83X61/qzNhjQGbTfjxGZIeOEP7tBgWYX05Tcd6CgE02WdTJnh5b8kMZJ/+bnQ=="],
+
+    "@ueberbrot/typepeek-darwin-arm64": ["@ueberbrot/typepeek-darwin-arm64@workspace:packages/typepeek-darwin-arm64"],
+
+    "@ueberbrot/typepeek-darwin-x64": ["@ueberbrot/typepeek-darwin-x64@workspace:packages/typepeek-darwin-x64"],
+
+    "@ueberbrot/typepeek-linux-arm64-gnu": ["@ueberbrot/typepeek-linux-arm64-gnu@workspace:packages/typepeek-linux-arm64-gnu"],
+
+    "@ueberbrot/typepeek-linux-arm64-musl": ["@ueberbrot/typepeek-linux-arm64-musl@workspace:packages/typepeek-linux-arm64-musl"],
+
+    "@ueberbrot/typepeek-linux-x64-gnu": ["@ueberbrot/typepeek-linux-x64-gnu@workspace:packages/typepeek-linux-x64-gnu"],
+
+    "@ueberbrot/typepeek-linux-x64-musl": ["@ueberbrot/typepeek-linux-x64-musl@workspace:packages/typepeek-linux-x64-musl"],
+
+    "@ueberbrot/typepeek-win32-x64": ["@ueberbrot/typepeek-win32-x64@workspace:packages/typepeek-win32-x64"],
 
     "@vitest/browser": ["@vitest/browser@5.1.2", "", { "dependencies": { "@blazediff/core": "1.10.0", "@vitest/mocker": "5.1.2", "@vitest/ui": "5.1.2", "@vitest/utils": "5.1.2", "magic-string": "^1.4.5", "pngjs": "^7.0.0", "sirv": "^3.0.2", "tinyrainbow": "^3.2.0", "ws": "^8.23.0" }, "peerDependencies": { "vitest": "5.1.2" } }, "sha512-UvTlIB4osaz0vknd6wLEs8EOC2HVQ2XdzN8FFzXQTHfOpzEjWYMHtSYQpLstJkipMrr+XoqJyys44J9TgFNiXA=="],
 
@@ -1325,20 +1339,6 @@
     "typed-array-byte-offset": ["typed-array-byte-offset@1.0.5", "", { "dependencies": { "available-typed-arrays": "1.0.7", "call-bind": "1.0.9", "for-each": "0.3.5", "gopd": "1.2.0", "is-typed-array": "1.1.15", "reflect.getprototypeof": "1.0.10" } }, "sha512-0FHJvLPqZ7KJzp17O13jfsAjsqazgrxBu2zEK95PmUz8lv2+GjRuxUInCr2Rk9Dms3ihN21zJ929ZO43yJ95QQ=="],
 
     "typed-array-length": ["typed-array-length@1.0.8", "", { "dependencies": { "call-bind": "1.0.9", "for-each": "0.3.5", "gopd": "1.2.0", "is-typed-array": "1.1.15", "possible-typed-array-names": "1.1.0", "reflect.getprototypeof": "1.0.10" } }, "sha512-phPGCwqr2+Qo0fwniCE8e4pKnGu/yFb5nD5Y8bf0EEeiI5GklnACYA9GFy/DrAeRrKHXvHn+1SUsOWgJp6RO+g=="],
-
-    "typepeek-darwin-arm64": ["typepeek-darwin-arm64@workspace:packages/typepeek-darwin-arm64"],
-
-    "typepeek-darwin-x64": ["typepeek-darwin-x64@workspace:packages/typepeek-darwin-x64"],
-
-    "typepeek-linux-arm64-gnu": ["typepeek-linux-arm64-gnu@workspace:packages/typepeek-linux-arm64-gnu"],
-
-    "typepeek-linux-arm64-musl": ["typepeek-linux-arm64-musl@workspace:packages/typepeek-linux-arm64-musl"],
-
-    "typepeek-linux-x64-gnu": ["typepeek-linux-x64-gnu@workspace:packages/typepeek-linux-x64-gnu"],
-
-    "typepeek-linux-x64-musl": ["typepeek-linux-x64-musl@workspace:packages/typepeek-linux-x64-musl"],
-
-    "typepeek-win32-x64": ["typepeek-win32-x64@workspace:packages/typepeek-win32-x64"],
 
     "typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 

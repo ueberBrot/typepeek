@@ -25,7 +25,7 @@ runMain(
     );
 
     for (const name of Object.keys(root.optionalDependencies)) {
-      const directory = path.join("packages", name);
+      const directory = path.join("packages", path.basename(name));
 
       const manifestText = yield* fs.readFileString(
         path.join(directory, "package.json")

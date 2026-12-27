@@ -1,4 +1,4 @@
-# typepeek-linux-arm64-gnu
+# @ueberbrot/typepeek-linux-arm64-gnu
 
 ## 0.6.0
 

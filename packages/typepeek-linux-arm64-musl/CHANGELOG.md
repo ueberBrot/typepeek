@@ -1,4 +1,4 @@
-# typepeek-linux-arm64-musl
+# @ueberbrot/typepeek-linux-arm64-musl
 
 ## 0.6.0
 
