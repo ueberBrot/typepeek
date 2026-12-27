@@ -1,5 +1,5 @@
 {
-  "name": "typepeek-linux-x64-gnu",
+  "name": "@ueberbrot/typepeek-linux-x64-gnu",
   "version": "0.6.0",
   "description": "Typepeek AOT binaries for linux-x64-gnu.",
   "license": "ISC",

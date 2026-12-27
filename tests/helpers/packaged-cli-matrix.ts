@@ -333,7 +333,7 @@ const materializeConsumer = async function materializeConsumer(
     // pnpm fails when an optional package is missing from the registry; npm and Bun skip it.
     await writeFile(
       nodePath.join(resolutionContext, "pnpm-workspace.yaml"),
-      'ignoredOptionalDependencies:\n  - "typepeek-*"\n'
+      'ignoredOptionalDependencies:\n  - "@ueberbrot/typepeek-*"\n'
     );
   }
 

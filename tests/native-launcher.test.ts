@@ -17,13 +17,13 @@ import { processLayer } from "#typepeek/platform/process-runtime";
 
 describe("native distribution selection", () => {
   it.each([
-    ["darwin", "arm64", "gnu", "typepeek-darwin-arm64"],
-    ["darwin", "x64", "gnu", "typepeek-darwin-x64"],
-    ["linux", "arm64", "gnu", "typepeek-linux-arm64-gnu"],
-    ["linux", "x64", "gnu", "typepeek-linux-x64-gnu"],
-    ["linux", "arm64", "musl", "typepeek-linux-arm64-musl"],
-    ["linux", "x64", "musl", "typepeek-linux-x64-musl"],
-    ["win32", "x64", "gnu", "typepeek-win32-x64"],
+    ["darwin", "arm64", "gnu", "@ueberbrot/typepeek-darwin-arm64"],
+    ["darwin", "x64", "gnu", "@ueberbrot/typepeek-darwin-x64"],
+    ["linux", "arm64", "gnu", "@ueberbrot/typepeek-linux-arm64-gnu"],
+    ["linux", "x64", "gnu", "@ueberbrot/typepeek-linux-x64-gnu"],
+    ["linux", "arm64", "musl", "@ueberbrot/typepeek-linux-arm64-musl"],
+    ["linux", "x64", "musl", "@ueberbrot/typepeek-linux-x64-musl"],
+    ["win32", "x64", "gnu", "@ueberbrot/typepeek-win32-x64"],
   ] as const)("selects %s %s %s", (platform, architecture, libc, expected) => {
     expect(nativePackageName(platform, architecture, libc)).toBe(expected);
   });

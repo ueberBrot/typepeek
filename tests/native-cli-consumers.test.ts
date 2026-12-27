@@ -70,7 +70,10 @@ describe
       await writeFile(
         nodePath.join(workspace, "pnpm-workspace.yaml"),
         JSON.stringify({
-          ignoredOptionalDependencies: ["typepeek-*", `!${nativeName}`],
+          ignoredOptionalDependencies: [
+            "@ueberbrot/typepeek-*",
+            `!${nativeName}`,
+          ],
           overrides: {
             [nativeName]: localPackageSpecifier(
               nodePath.resolve(nativePackage)

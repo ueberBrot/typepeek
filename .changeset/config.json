@@ -11,13 +11,13 @@
   "fixed": [
     [
       "typepeek",
-      "typepeek-darwin-arm64",
-      "typepeek-darwin-x64",
-      "typepeek-linux-arm64-gnu",
-      "typepeek-linux-x64-gnu",
-      "typepeek-linux-arm64-musl",
-      "typepeek-linux-x64-musl",
-      "typepeek-win32-x64"
+      "@ueberbrot/typepeek-darwin-arm64",
+      "@ueberbrot/typepeek-darwin-x64",
+      "@ueberbrot/typepeek-linux-arm64-gnu",
+      "@ueberbrot/typepeek-linux-x64-gnu",
+      "@ueberbrot/typepeek-linux-arm64-musl",
+      "@ueberbrot/typepeek-linux-x64-musl",
+      "@ueberbrot/typepeek-win32-x64"
     ]
   ],
   "linked": [],

@@ -1,4 +1,4 @@
-# typepeek-darwin-x64
+# @ueberbrot/typepeek-darwin-x64
 
 ## 0.6.0
 

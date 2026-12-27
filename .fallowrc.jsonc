@@ -36,7 +36,7 @@
   },
 
   // Optional executable packages are resolved by host name at runtime.
-  "ignoreDependencies": ["typepeek-*", "@oven/bun-*"],
+  "ignoreDependencies": ["@ueberbrot/typepeek-*", "@oven/bun-*"],
 
   "rules": {
     "private-type-leaks": "error",

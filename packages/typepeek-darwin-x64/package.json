@@ -1,5 +1,5 @@
 {
-  "name": "typepeek-darwin-x64",
+  "name": "@ueberbrot/typepeek-darwin-x64",
   "version": "0.6.0",
   "description": "Typepeek AOT binaries for darwin-x64.",
   "license": "ISC",

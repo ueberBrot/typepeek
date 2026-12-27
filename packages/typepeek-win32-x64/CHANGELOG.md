@@ -1,4 +1,4 @@
-# typepeek-win32-x64
+# @ueberbrot/typepeek-win32-x64
 
 ## 0.6.0
 

@@ -46,7 +46,7 @@ jobs:
             oven: linux-aarch64-musl
     env:
       NATIVE_DIRECTORY: packages/${{ matrix.package }}
-      TYPEPEEK_NATIVE_NAME: ${{ matrix.package }}
+      TYPEPEEK_NATIVE_NAME: "@ueberbrot/${{ matrix.package }}"
       TYPEPEEK_NATIVE_PACKAGE: .vite-plus/native.tgz
       TYPEPEEK_LAUNCHER_PACKAGE: .vite-plus/launcher.tgz
       VITE_GIT_HOOKS: "0"
@@ -99,8 +99,10 @@ jobs:
       - name: Archive native distribution
         if: inputs.upload-artifacts
         shell: bash
+        env:
+          DISTRIBUTION: ${{ matrix.package }}
         run: |
-          tar -cf - -C packages "$TYPEPEEK_NATIVE_NAME" | gzip -1 >"$RUNNER_TEMP/$TYPEPEEK_NATIVE_NAME.tar.gz"
+          tar -cf - -C packages "$DISTRIBUTION" | gzip -1 >"$RUNNER_TEMP/$DISTRIBUTION.tar.gz"
 
       - name: Upload native distribution
         if: inputs.upload-artifacts

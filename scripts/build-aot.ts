@@ -45,7 +45,8 @@ const pinnedCompiler = Effect.gen(function* pinnedCompiler() {
     });
   }
 
-  const ovenTarget = packageName
+  const ovenTarget = path
+    .basename(packageName)
     .slice("typepeek-".length)
     .replace("win32", "windows")
     .replace("arm64", "aarch64")
@@ -206,7 +207,7 @@ const buildPackage = Effect.fnUntraced(function* buildPackage(values: {
   }
 
   const platformManifest = yield* fs.readFileString(
-    path.join("packages", packageName, PACKAGE_MANIFEST_FILE)
+    path.join("packages", path.basename(packageName), PACKAGE_MANIFEST_FILE)
   );
 
   yield* fs.writeFileString(
