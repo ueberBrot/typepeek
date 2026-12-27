@@ -266,8 +266,8 @@ const fingerprintInstalledEvidenceDirectory =
       .toSorted((left, right) => left.name.localeCompare(right.name));
 
     return {
-      entries: contents.length,
       path,
+      entries: contents.length,
       sha256: sha256(JSON.stringify(contents)),
     };
   };

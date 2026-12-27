@@ -16,8 +16,8 @@ export interface DirectoryEntry {
 
 const directoryError = (directory: string, cause: unknown) =>
   systemError({
-    _tag: "Unknown",
     cause,
+    _tag: "Unknown",
     method: "readDirectory",
     module: "FileSystem",
     pathOrDescriptor: directory,

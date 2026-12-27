@@ -49,7 +49,7 @@ import {
 import { UnsupportedInspectionError } from "#typepeek/inspection/model/errors";
 import { isPrivateDeclaration } from "#typepeek/inspection/projection/public-declaration-selection";
 import { mapAsync, filterAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 const INFERRED_TYPE_FLAGS = NodeBuilderFlags.NoTruncation;
 
@@ -121,10 +121,10 @@ const isTypeReference = function isTypeReference(
   type: Type
 ): type is TypeReference {
   return (
-    bitwiseAnd(type.flags, TypeFlags.Object) !== 0 &&
+    hasBits(type.flags, TypeFlags.Object) &&
     "objectFlags" in type &&
     Predicate.isNumber(type.objectFlags) &&
-    bitwiseAnd(type.objectFlags, ObjectFlags.Reference) !== 0
+    hasBits(type.objectFlags, ObjectFlags.Reference)
   );
 };
 
@@ -307,9 +307,10 @@ export const assertNoImplementationLocalType =
           )
         )
       ) {
-        throw new UnsupportedInspectionError(
-          "An inferred Public Interface references an implementation-local type."
-        );
+        throw UnsupportedInspectionError.make({
+          message:
+            "An inferred Public Interface references an implementation-local type.",
+        });
       }
 
       const inferredPublicTypeChildrenResult = await inferredPublicTypeChildren(
@@ -359,9 +360,10 @@ export const assertReliableInferredType = function assertReliableInferredType(
   context: DeclarationProjectionContext
 ): void {
   if (containsDegradedInferredType(typeNode, context.reserveTraversal, 0)) {
-    throw new UnsupportedInspectionError(
-      "An inferred Public Interface type cannot be represented statically without standard libraries."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        "An inferred Public Interface type cannot be represented statically without standard libraries.",
+    });
   }
 };
 
@@ -385,9 +387,10 @@ export const publicType = async function publicType(
   );
 
   if (typeNode === undefined) {
-    throw new UnsupportedInspectionError(
-      "A source-backed declaration type could not be represented statically."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        "A source-backed declaration type could not be represented statically.",
+    });
   }
 
   assertReliableInferredType(typeNode, context);
@@ -426,9 +429,10 @@ export const publicReturnType = async function publicReturnType(
         );
 
   if (typeNode === undefined) {
-    throw new UnsupportedInspectionError(
-      "A source-backed declaration return type could not be represented statically."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        "A source-backed declaration return type could not be represented statically.",
+    });
   }
 
   assertReliableInferredType(typeNode, context);
@@ -479,8 +483,9 @@ export const assertRepresentableAsyncInitializer =
       initializer !== undefined &&
       containsPublicAsyncValue(initializer)
     ) {
-      throw new UnsupportedInspectionError(
-        "An inferred async Public Interface cannot be represented statically."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "An inferred async Public Interface cannot be represented statically.",
+      });
     }
   };

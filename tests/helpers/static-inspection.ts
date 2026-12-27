@@ -490,96 +490,97 @@ const verifyTripwire = async function verifyTripwire(
 
     const results = await Promise.allSettled([
       verifyRejectedAttempt({
-        description: "worker network",
         fixtureRoot,
-        policy: {},
         preloadPath,
+        description: "worker network",
+        policy: {},
         source:
           'new (require("node:worker_threads").Worker)(\'require("node:net").connect(9, "127.0.0.1")\', { eval: true });',
       }),
       verifyRejectedAttempt({
-        description: "worker CommonJS module load",
         fixtureRoot,
-        policy: publicArtifactPolicy,
         preloadPath,
+        description: "worker CommonJS module load",
+        policy: publicArtifactPolicy,
         source: `new (require("node:worker_threads").Worker)(${generatedText1}, { eval: true });`,
       }),
       verifyRejectedAttempt({
-        description: "worker ESM module load",
         fixtureRoot,
-        policy: publicRootPolicy,
         preloadPath,
+        description: "worker ESM module load",
+        policy: publicRootPolicy,
         source: `new (require("node:worker_threads").Worker)(${generatedText2}, { eval: true });`,
       }),
       verifyRejectedAttempt({
-        description: "worker file read",
         fixtureRoot,
-        policy: publicArtifactPolicy,
         preloadPath,
+        description: "worker file read",
+        policy: publicArtifactPolicy,
         source: `new (require("node:worker_threads").Worker)(${generatedText3}, { eval: true });`,
       }),
       verifyRejectedAttempt({
-        description: "worker blob file read",
         fixtureRoot,
-        policy: publicArtifactPolicy,
         preloadPath,
+        description: "worker blob file read",
+        policy: publicArtifactPolicy,
         source: `new (require("node:worker_threads").Worker)(${generatedText4}, { eval: true });`,
       }),
       verifyRejectedAttempt({
-        description: "worker isolated environment file read",
         fixtureRoot,
-        policy: publicArtifactPolicy,
         preloadPath,
+        description: "worker isolated environment file read",
+        policy: publicArtifactPolicy,
         source: `new (require("node:worker_threads").Worker)(${generatedText5}, { env: {}, eval: true });`,
       }),
       verifyRejectedAttempt({
-        description: "worker mutated environment file read",
         fixtureRoot,
-        policy: publicArtifactPolicy,
         preloadPath,
+        description: "worker mutated environment file read",
+        policy: publicArtifactPolicy,
         source: `for (const name of ${JSON.stringify(PROTECTED_TRIPWIRE_ENVIRONMENT_NAMES)}) process.env[name] = ""; new (require("node:worker_threads").Worker)(${generatedText6}, { env: {}, eval: true });`,
       }),
       verifyRejectedAttempt({
-        description: "worker process",
         fixtureRoot,
-        policy: {},
         preloadPath,
+        description: "worker process",
+        policy: {},
         source:
           'new (require("node:worker_threads").Worker)(\'require("node:child_process").execFileSync(process.execPath, ["--version"])\', { eval: true });',
       }),
       verifyRejectedAttempt({
-        description: "canonical worker module load",
         fixtureRoot,
+        preloadPath,
+        description: "canonical worker module load",
         policy: expandStaticInspectionPolicy({
           executableArtifactPaths: [],
           moduleOnlyRoots: [symlinkControlRoot],
         }),
-        preloadPath,
         source: `new (require("node:worker_threads").Worker)(${generatedText7}, { eval: true });`,
       }),
       verifyRejectedAttempt({
-        description: "symlinked descendant module load",
         fixtureRoot,
+        preloadPath,
+        description: "symlinked descendant module load",
         policy: expandStaticInspectionPolicy({
           executableArtifactPaths: [],
           moduleOnlyRoots: [logicalPackageContext],
         }),
-        preloadPath,
         source: `new (require("node:worker_threads").Worker)(${generatedText8}, { eval: true });`,
       }),
       verifyRejectedAttempt({
-        description: "symlinked worker entry module load",
         fixtureRoot,
+        preloadPath,
+        description: "symlinked worker entry module load",
         policy: expandStaticInspectionPolicy({
           executableArtifactPaths: [],
           moduleOnlyRoots: [logicalPackageContext],
         }),
-        preloadPath,
         source: `new (require("node:worker_threads").Worker)(${JSON.stringify(nodePath.join(logicalWorkerLink, "worker.mjs"))});`,
       }),
       verifyRejectedAttempt({
-        description: "canonical worker file read",
         fixtureRoot,
+        preloadPath,
+        description: "canonical worker file read",
         policy: {
           forbiddenReadPaths: [
             nodePath.join(
@@ -588,7 +589,6 @@ const verifyTripwire = async function verifyTripwire(
             ),
           ],
         },
-        preloadPath,
         source: `new (require("node:worker_threads").Worker)(${generatedText9}, { eval: true });`,
       }),
     ]);

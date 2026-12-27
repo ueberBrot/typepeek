@@ -63,11 +63,30 @@ describe
         private: true,
       })
     );
+
+    if (packageManager.manager === "pnpm") {
+      // npm receives the platform packages only at release, and pnpm fails when an
+      // optional package is missing there. Use this host's tarball and skip the others.
+      await writeFile(
+        nodePath.join(workspace, "pnpm-workspace.yaml"),
+        JSON.stringify({
+          ignoredOptionalDependencies: ["typepeek-*", `!${nativeName}`],
+          overrides: {
+            [nativeName]: localPackageSpecifier(
+              nodePath.resolve(nativePackage)
+            ),
+          },
+          // `pnpm exec` would otherwise reinstall and remove the target package below.
+          verifyDepsBeforeRun: false,
+        })
+      );
+    }
+
     await installDeclaredPackages({
+      packageManager,
       cacheRoot: workspace,
       diagnosticContext: `${packageManager.manager} native package installation`,
       offline: false,
-      packageManager,
       resolutionContext: workspace,
     });
 
@@ -187,11 +206,20 @@ describe
         })
     );
 
-    const npx = await runCommand("npx", ["--no-install", "typepeek", ...args], {
-      cwd: workspace,
-    });
+    // On Windows, npx cannot start the command scripts that pnpm 12.30 creates:
+    // they find their own directory incorrectly when npx quotes the command name.
+    const [runner, runnerArguments] =
+      packageManager.manager === "pnpm"
+        ? (["pnpm", ["exec"]] as const)
+        : (["npx", ["--no-install"]] as const);
 
-    expect(npx.stdout).toBe(expected.stdout);
+    const installed = await runCommand(
+      runner,
+      [...runnerArguments, "typepeek", ...args],
+      { cwd: workspace }
+    );
+
+    expect(installed.stdout).toBe(expected.stdout);
 
     const invalid = await runCommand(
       process.execPath,

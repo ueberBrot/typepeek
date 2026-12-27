@@ -638,8 +638,8 @@ describe("real-package-corpus", () => {
 
         const outcome = await inspectExportSignatures({
           exportName,
-          resolutionContext: corpus.resolutionContext,
           specifier,
+          resolutionContext: corpus.resolutionContext,
         });
 
         expect(outcome.status).toBe("success");
@@ -672,8 +672,8 @@ describe("real-package-corpus", () => {
       async (specifier, exportName) => {
         const outcome = await inspectExportSignatures({
           exportName,
-          resolutionContext: corpus.resolutionContext,
           specifier,
+          resolutionContext: corpus.resolutionContext,
         });
 
         expect(outcome).toMatchObject({

@@ -111,7 +111,7 @@ export const createTestHarness = (execution: HarnessExecution) => {
 
   const codex = defineAgent({
     description:
-      "Verify a sandboxed Codex turn using Docker-managed host authentication.",
+      "Verify a sandboxed Codex turn using the OpenAI login that Docker stores.",
     inputSchema: Schema.toStandardSchemaV1(
       Schema.Struct({ model: Schema.String, prompt: Schema.String })
     ),
@@ -119,7 +119,9 @@ export const createTestHarness = (execution: HarnessExecution) => {
     run: async (context) => {
       const result = await context.chat({
         adapter: codexText(context.input.model, {
-          authMode: "host",
+          // Docker's proxy adds the OpenAI login that `sbx` stores. Its Codex
+          // configuration rejects a login file copied from this machine ("host").
+          authMode: "api-key",
           webSearchMode: "disabled",
         }),
         debug: { logger: artifacts.logger },

@@ -1,8 +1,8 @@
 import type { Schema } from "effect";
 import { Predicate } from "effect";
-import { satisfies } from "semver";
 
 import { COMPILER_TYPESCRIPT_VERSION } from "#typepeek/inspection/compiler/compiler-metadata";
+import { typesRangeSelectsVersion } from "#typepeek/inspection/compiler/compiler-version-range";
 import type {
   CompilerWorkSession,
   PackageDeclarationResolver,
@@ -122,9 +122,10 @@ export const assertPublicSubpath = function assertPublicSubpath(
       publicSubpathKeyMatches(candidate, subpathKey)
     )
   ) {
-    throw new UnsupportedInspectionError(
-      "The requested Specifier is not a manifest-declared Public Subpath."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        "The requested Specifier is not a manifest-declared Public Subpath.",
+    });
   }
 };
 
@@ -132,10 +133,10 @@ const assertPublicSubpathCount = function assertPublicSubpathCount(
   count: number
 ): void {
   if (count > MAX_PUBLIC_SUBPATHS) {
-    throw new InspectionLimitError(
-      "public-subpaths",
-      "Inspection exceeded its Public Subpath limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "public-subpaths",
+      message: "Inspection exceeded its Public Subpath limit.",
+    });
   }
 };
 
@@ -149,10 +150,10 @@ const reserveExportTargetNode = function reserveExportTargetNode(
     traversal.nodes > MAX_EXPORT_TARGET_NODES ||
     depth > MAX_EXPORT_TARGET_DEPTH
   ) {
-    throw new InspectionLimitError(
-      "package-export-targets",
-      "Inspection exceeded its package export target traversal limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "package-export-targets",
+      message: "Inspection exceeded its package export target traversal limit.",
+    });
   }
 };
 
@@ -200,10 +201,10 @@ const reserveExportTargetControlNode = function reserveExportTargetControlNode(
     traversal.controlNodes > MAX_EXPORT_TARGET_NODES ||
     depth > MAX_EXPORT_TARGET_DEPTH
   ) {
-    throw new InspectionLimitError(
-      "package-export-targets",
-      "Inspection exceeded its package export target traversal limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "package-export-targets",
+      message: "Inspection exceeded its package export target traversal limit.",
+    });
   }
 };
 
@@ -214,11 +215,6 @@ const versionedTypesRange = function versionedTypesRange(
     ? condition.slice("types@".length)
     : undefined;
 };
-
-const versionRangeMatchesCompiler = (rangeText: string): boolean =>
-  satisfies(COMPILER_TYPESCRIPT_VERSION, rangeText, {
-    includePrerelease: true,
-  });
 
 const isApplicableVersionedTypesCondition =
   function isApplicableVersionedTypesCondition(
@@ -235,7 +231,7 @@ const isApplicableVersionedTypesCondition =
       return false;
     }
 
-    return versionRangeMatchesCompiler(rangeText);
+    return typesRangeSelectsVersion(rangeText, COMPILER_TYPESCRIPT_VERSION);
   };
 
 const isApplicableExportCondition = function isApplicableExportCondition(

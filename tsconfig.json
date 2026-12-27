@@ -34,6 +34,7 @@
           "@effect/platform-bun/BunTerminal#layer",
           "@effect/vitest#effect",
           "@effect/vitest#live",
+          "@effect/vitest#it",
           "@effect/platform-node-shared/NodeCrypto#layerDigest",
           "@effect/platform-node-shared/NodeCrypto#layerSecureRandom",
           "effect/FileSystem",
@@ -42,6 +43,8 @@
           "effect/crypto/SecureRandom",
           "effect/ByteSize",
           "effect/PlatformError",
+          "effect/SemVer",
+          "effect/SemVerRange",
           "effect/Stdio",
           "effect/cli",
           "effect/process"

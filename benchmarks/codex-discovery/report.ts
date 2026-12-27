@@ -7,6 +7,7 @@ import {
   comparePairedObservations,
   summarizeObservations,
 } from "../support/statistics.ts";
+import { isoTimestamp } from "../support/timestamp.ts";
 import type { measureAcquisition } from "./acquisition.ts";
 import {
   renderComparisonMatrix,
@@ -241,6 +242,10 @@ export const summarizeCodexStudy = function summarizeCodexStudy({
     const baselines = readBaselines();
 
     return {
+      condition,
+      effort,
+      expectedAttempts,
+      model,
       attempts: selected.length,
       cliAdoptionRate:
         selected.length === 0
@@ -254,15 +259,11 @@ export const summarizeCodexStudy = function summarizeCodexStudy({
         .map((baseline) =>
           compareAttempts(successes, attempts, baseline, options.seed)
         ),
-      condition,
       coverageComplete: selected.length === expectedAttempts,
-      effort,
       evidenceComplete: successes.length,
-      expectedAttempts,
       infrastructureFailures: recorded.length - selected.length,
       intervalScope:
         "Descriptive run-level variability within these fixed tasks; not uncertainty across tasks or packages.",
-      model,
       precisionWithinTenPercent: Predicate.isNotNullish(
         timing?.meanCi95HalfWidth
       )
@@ -357,15 +358,15 @@ export const summarizeCodexStudy = function summarizeCodexStudy({
   const data = {
     attempts,
     byTask,
-    codexVersion: version,
     groups,
     identity,
-    kind: "codex-discovery-benchmark",
     matrix,
     options,
-    recordedAt: new Date().toISOString(),
-    schemaVersion: 5,
     status,
+    codexVersion: version,
+    kind: "codex-discovery-benchmark",
+    recordedAt: isoTimestamp(),
+    schemaVersion: 5,
   };
 
   const table = [

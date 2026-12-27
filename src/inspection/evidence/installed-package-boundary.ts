@@ -147,10 +147,10 @@ const findMaterializedPackageRootFrom =
       directory = parent;
     }
 
-    throw new InspectionLimitError(
-      PACKAGE_RESOLUTION,
-      PACKAGE_RESOLUTION_LIMIT_MESSAGE
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: PACKAGE_RESOLUTION,
+      message: PACKAGE_RESOLUTION_LIMIT_MESSAGE,
+    });
   };
 
 export const findMaterializedPackageRoot = function findMaterializedPackageRoot(
@@ -181,16 +181,17 @@ export const assertNoNestedDeclarationOwner =
     );
 
     if (materializedOwner !== undefined && materializedOwner !== providerRoot) {
-      throw new UnsupportedInspectionError(
-        "The declaration entrypoint belongs to a nested installed package instead of the selected Declaration Provider."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "The declaration entrypoint belongs to a nested installed package instead of the selected Declaration Provider.",
+      });
     }
   };
 
 const invalidPackageIdentity = function invalidPackageIdentity(): never {
-  throw new UnsupportedInspectionError(
-    "The installed package has no valid Package Identity."
-  );
+  throw UnsupportedInspectionError.make({
+    message: "The installed package has no valid Package Identity.",
+  });
 };
 
 const readManifestRecord = function readManifestRecord(
@@ -207,9 +208,9 @@ export const canonicalPackageBoundary = function canonicalPackageBoundary(
   const canonicalPackageRoot = canonicalPath(packageRoot, observer);
 
   if (canonicalPackageRoot === undefined) {
-    throw new UnsupportedInspectionError(
-      "The installed package boundary could not be canonicalized."
-    );
+    throw UnsupportedInspectionError.make({
+      message: "The installed package boundary could not be canonicalized.",
+    });
   }
 
   return canonicalPackageRoot;
@@ -237,12 +238,12 @@ export const assertNoNestedDeclaredEntrypoint =
     const declaredEntrypoint = readDeclaredEntrypoint();
 
     if (declaredEntrypoint === undefined) {
-      return undefined;
+      return;
     }
 
     // An exports map selects the active declaration entrypoint and supersedes legacy fields.
     if (manifest["exports"] !== undefined) {
-      return undefined;
+      return;
     }
 
     const logicalRoot = nodePath.resolve(packageRoot);
@@ -311,10 +312,10 @@ const findAncestorManifest = function findAncestorManifest(
     directory = parent;
   }
 
-  throw new InspectionLimitError(
-    PACKAGE_RESOLUTION,
-    PACKAGE_RESOLUTION_LIMIT_MESSAGE
-  );
+  throw InspectionLimitError.make({
+    exceededBudget: PACKAGE_RESOLUTION,
+    message: PACKAGE_RESOLUTION_LIMIT_MESSAGE,
+  });
 };
 
 const resolveDeclarationPackageIdentity =
@@ -333,9 +334,9 @@ const resolveDeclarationPackageIdentity =
         .packageIdentity;
     }
 
-    throw new UnsupportedInspectionError(
-      "A declaration has no owning Package Identity for provenance."
-    );
+    throw UnsupportedInspectionError.make({
+      message: "A declaration has no owning Package Identity for provenance.",
+    });
   };
 
 const declarationPackageIdentityFor = function declarationPackageIdentityFor(
@@ -378,9 +379,9 @@ export const readDeclarationProvenance = function readDeclarationProvenance(
   );
 
   if (!isPathWithin(repositoryRoot, declarationPath)) {
-    throw new UnsupportedInspectionError(
-      "A declaration has no repository-relative provenance path."
-    );
+    throw UnsupportedInspectionError.make({
+      message: "A declaration has no repository-relative provenance path.",
+    });
   }
 
   return {
@@ -547,9 +548,10 @@ const searchVisiblePackage = function searchVisiblePackage(
 
     if (hasPlugAndPlayMarker(directory, observer)) {
       if (rejectUnsupportedInstallation) {
-        throw new UnsupportedInspectionError(
-          "The Resolution Context uses an unsupported installation without node_modules."
-        );
+        throw UnsupportedInspectionError.make({
+          message:
+            "The Resolution Context uses an unsupported installation without node_modules.",
+        });
       }
 
       return undefined;
@@ -564,10 +566,10 @@ const searchVisiblePackage = function searchVisiblePackage(
     directory = parent;
   }
 
-  throw new InspectionLimitError(
-    PACKAGE_RESOLUTION,
-    PACKAGE_RESOLUTION_LIMIT_MESSAGE
-  );
+  throw InspectionLimitError.make({
+    exceededBudget: PACKAGE_RESOLUTION,
+    message: PACKAGE_RESOLUTION_LIMIT_MESSAGE,
+  });
 };
 
 export const findVisiblePackage = function findVisiblePackage(
@@ -673,8 +675,8 @@ export const findVisiblePackageForDependency =
 export const assertAbsoluteResolutionContext =
   function assertAbsoluteResolutionContext(resolutionContext: string): void {
     if (!nodePath.isAbsolute(resolutionContext)) {
-      throw new UnsupportedInspectionError(
-        "Resolution Context must be an absolute path."
-      );
+      throw UnsupportedInspectionError.make({
+        message: "Resolution Context must be an absolute path.",
+      });
     }
   };

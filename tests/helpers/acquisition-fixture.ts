@@ -48,8 +48,8 @@ export const command = function command(
                 type: "function_call",
               }
             : {
-                call_id: id,
                 output,
+                call_id: id,
                 type: "function_call_output",
               },
         threadId: "thread",

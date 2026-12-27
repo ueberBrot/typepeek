@@ -37,7 +37,7 @@ import {
 import type { DeclarationProjectionContext } from "#typepeek/inspection/projection/inferred-public-type";
 import { isWellKnownSymbolMemberName } from "#typepeek/inspection/projection/well-known-symbol";
 import { findAsync, someAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd, bitwiseOr } from "#typepeek/shared/integer-bits";
+import { hasBits, bitwiseOr } from "#typepeek/shared/integer-bits";
 
 const UNREPRESENTABLE_MEMBER_MESSAGE =
   "A Member type query could not be represented independently.";
@@ -69,8 +69,7 @@ const resolvedSymbolAtLocation = async function resolvedSymbolAtLocation(
 
   const symbol = await checker.getSymbolAtLocation(node);
 
-  return symbol !== undefined &&
-    bitwiseAnd(symbol.flags, SymbolFlags.Alias) !== 0
+  return symbol !== undefined && hasBits(symbol.flags, SymbolFlags.Alias)
     ? await aliasedSymbol(checker, symbol)
     : symbol;
 };
@@ -308,7 +307,9 @@ const assertMemberTypeSymbolIsRepresentable =
           ))
       ))
     ) {
-      throw new UnsupportedInspectionError(UNREPRESENTABLE_MEMBER_MESSAGE);
+      throw UnsupportedInspectionError.make({
+        message: UNREPRESENTABLE_MEMBER_MESSAGE,
+      });
     }
   };
 
@@ -383,7 +384,9 @@ const resolvedMemberTypeNode = async function resolvedMemberTypeNode(
   );
 
   if (typeNode === undefined) {
-    throw new UnsupportedInspectionError(UNREPRESENTABLE_MEMBER_MESSAGE);
+    throw UnsupportedInspectionError.make({
+      message: UNREPRESENTABLE_MEMBER_MESSAGE,
+    });
   }
 
   if (!(await memberTypeHasExplicitDeclaration(checker, query))) {
@@ -397,7 +400,9 @@ const resolvedMemberTypeNode = async function resolvedMemberTypeNode(
   );
 
   if (containsTypeQuery(typeNode, context, allowsStandardLibraryTypeQuery, 0)) {
-    throw new UnsupportedInspectionError(UNREPRESENTABLE_MEMBER_MESSAGE);
+    throw UnsupportedInspectionError.make({
+      message: UNREPRESENTABLE_MEMBER_MESSAGE,
+    });
   }
 
   return typeNode;

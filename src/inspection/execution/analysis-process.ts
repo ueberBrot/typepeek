@@ -129,8 +129,8 @@ const executeAnalysisProcess = Effect.fn("executeAnalysisProcess")(
         const entry = yield* platformPath
           .fromFileUrl(entryUrl)
           .pipe(
-            Effect.mapError(
-              (cause) => new AnalysisProcessExecutionError({ cause })
+            Effect.mapError((cause) =>
+              AnalysisProcessExecutionError.make({ cause })
             )
           );
 
@@ -199,7 +199,7 @@ const executeAnalysisProcess = Effect.fn("executeAnalysisProcess")(
       Effect.catchIf(Schema.is(ByteStreamLimitError), () =>
         Effect.succeed({ ...failed, isMaxBuffer: true })
       ),
-      Effect.mapError((cause) => new AnalysisProcessExecutionError({ cause })),
+      Effect.mapError((cause) => AnalysisProcessExecutionError.make({ cause })),
       Effect.provide(processLayer)
     );
   }

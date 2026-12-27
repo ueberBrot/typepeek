@@ -308,8 +308,8 @@ const readCachePayload = function readCachePayload(
   }
 
   return {
-    identity: payload.identity,
     outcome,
+    identity: payload.identity,
     proof: payload.proof,
   };
 };

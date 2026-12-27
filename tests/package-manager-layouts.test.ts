@@ -110,8 +110,8 @@ describe("package-manager-layouts", () => {
           );
 
           expect({ focused, manager, overview }).toMatchObject({
-            focused: [{ status: "success" }, { status: "success" }],
             manager,
+            focused: [{ status: "success" }, { status: "success" }],
             overview: { status: "success" },
           });
 

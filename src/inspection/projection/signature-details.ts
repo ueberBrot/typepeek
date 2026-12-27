@@ -42,7 +42,7 @@ import type {
   SignatureTypeParameterModifier,
 } from "#typepeek/inspection/model/protocol";
 import { mapAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 const MAX_SIGNATURE_PARAMETERS = 256;
 const MAX_SIGNATURE_TYPE_PARAMETERS = 64;
@@ -235,9 +235,9 @@ const restParameterMayBeOmitted = async function restParameterMayBeOmitted(
   const emptyArguments = await emptyArgumentsType(checker);
 
   if (!(await checker.isTupleType(emptyArguments))) {
-    throw new UnsupportedInspectionError(
-      "The compiler could not describe an empty argument list."
-    );
+    throw UnsupportedInspectionError.make({
+      message: "The compiler could not describe an empty argument list.",
+    });
   }
 
   return await checker.isTypeAssignableTo(
@@ -267,7 +267,7 @@ const inspectSignatureParameter = async function inspectSignatureParameter(
     }
 
     if (declaration === undefined) {
-      return bitwiseAnd(symbol.flags, SymbolFlags.Optional) !== 0;
+      return hasBits(symbol.flags, SymbolFlags.Optional);
     }
 
     if (declaration.questionToken !== undefined) {
@@ -296,9 +296,9 @@ const inspectSignatureParameter = async function inspectSignatureParameter(
   const optionalResult = await readOptionalResult();
 
   return {
+    rest,
     binding: inspectSignatureBinding(symbol, declaration),
     optional: optionalResult,
-    rest,
     type: await renderSignatureType(checker, parameterType, location),
   };
 };
@@ -341,8 +341,8 @@ const inspectSignatureReturn = async function inspectSignatureReturn(
   }
 
   return {
-    kind: "predicate",
     parameter,
+    kind: "predicate",
     type: await renderSignatureType(checker, predicate.type, declaration),
   };
 };
@@ -361,9 +361,9 @@ export const inspectSignatureDetails = async function inspectSignatureDetails(
     (await signature.declaration?.resolve()) ?? fallbackDeclaration;
 
   if (declaration === undefined) {
-    throw new UnsupportedInspectionError(
-      "A public signature has no declaration evidence."
-    );
+    throw UnsupportedInspectionError.make({
+      message: "A public signature has no declaration evidence.",
+    });
   }
 
   const { parameters, typeParameters, thisParameter } = await signatureParts(
@@ -372,17 +372,17 @@ export const inspectSignatureDetails = async function inspectSignatureDetails(
   );
 
   if (parameters.length > MAX_SIGNATURE_PARAMETERS) {
-    throw new InspectionLimitError(
-      "signature-parameters",
-      "Inspection exceeded its signature parameter limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "signature-parameters",
+      message: "Inspection exceeded its signature parameter limit.",
+    });
   }
 
   if (typeParameters.length > MAX_SIGNATURE_TYPE_PARAMETERS) {
-    throw new InspectionLimitError(
-      "signature-type-parameters",
-      "Inspection exceeded its signature type parameter limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "signature-type-parameters",
+      message: "Inspection exceeded its signature type parameter limit.",
+    });
   }
 
   return {

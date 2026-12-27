@@ -99,8 +99,8 @@ describe("compiler work session", () => {
       ]);
 
       const selection = await selectInspectableModule({
-        accessStyle: "import",
         resolutionContext,
+        accessStyle: "import",
         specifier: "bounded-package",
       });
 
@@ -177,8 +177,8 @@ describe("compiler work session", () => {
 
       for (let index = 0; index < 3000; index += 1) {
         recorder.observeResolution({
-          allowedRoots: [],
           containingFile,
+          allowedRoots: [],
           kind: "module",
           specifier: `${index}-${"x".repeat(3000)}`,
         });
@@ -227,10 +227,10 @@ describe("compiler work session", () => {
       }
 
       const probe = (specifier: string) => ({
-        allowedRoots: [],
         containingFile,
-        kind: "module" as const,
         specifier,
+        allowedRoots: [],
+        kind: "module" as const,
       });
 
       let nextIndex = 0;
@@ -298,8 +298,8 @@ describe("compiler work session", () => {
 
       const recorder = createInstalledEvidenceFingerprintRecorder();
       recorder.observeResolution({
-        allowedRoots: [],
         containingFile,
+        allowedRoots: [],
         kind: "module",
         specifier: "node:missing",
       });
@@ -308,8 +308,8 @@ describe("compiler work session", () => {
         files: [],
         resolutions: [
           {
-            allowedRoots: [],
             containingFile,
+            allowedRoots: [],
             kind: "module",
             specifier: "node:missing",
           },

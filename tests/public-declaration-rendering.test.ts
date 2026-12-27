@@ -439,11 +439,11 @@ describe("public-declaration-rendering", () => {
         createModuleExportInspection(
           {
             checker,
+            moduleSymbol,
             declarationProvenance: () => ({
               file: "index.ts",
               packageIdentity,
             }),
-            moduleSymbol,
             publicSubpaths: Promise.resolve([]),
             resultIdentity: { packageIdentity },
             supportingTypeScope: { kind: "package" },

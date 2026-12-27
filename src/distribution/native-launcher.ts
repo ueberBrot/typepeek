@@ -22,7 +22,10 @@ const moduleResolutionError = Schema.Struct({ code: Schema.String });
 export const resolveNativeManifest = (anchor: string | URL, name: string) =>
   Effect.try({
     catch: (cause) =>
-      new NativeLauncherError({ cause, message: `Could not resolve ${name}.` }),
+      NativeLauncherError.make({
+        cause,
+        message: `Could not resolve ${name}.`,
+      }),
     try: () => {
       try {
         return Option.some(
@@ -60,16 +63,18 @@ export const launchNative = Effect.fnUntraced(function* launchNative(
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
 
+  const manifestText = yield* fs.readFileString(manifestPath.value);
+
   const manifest = decodeJson(
     Schema.Struct({ name: Schema.String, version: Schema.String }),
-    yield* fs.readFileString(manifestPath.value)
+    manifestText
   );
 
   if (
     manifest.name !== name ||
     manifest.version !== globalThis.__TYPEPEEK_VERSION__
   ) {
-    return yield* new NativeLauncherError({
+    return yield* NativeLauncherError.make({
       message: `Reinstall typepeek: ${name} has an incompatible version.`,
     });
   }
@@ -88,7 +93,8 @@ export const launchNative = Effect.fnUntraced(function* launchNative(
     })
   );
 
-  yield* setExitCode(yield* child.exitCode);
+  const exitCode = yield* child.exitCode;
+  yield* setExitCode(exitCode);
 
   return true;
 });

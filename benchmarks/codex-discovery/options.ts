@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import { Schema } from "effect";
 
 import { seededRandom, shuffled } from "../support/statistics.ts";
+import { isoTimestamp } from "../support/timestamp.ts";
 import type { CodexScenario } from "./scenarios.ts";
 import { codexConditionSchema } from "./scenarios.ts";
 
@@ -33,8 +34,8 @@ const number = (value: string, minimum: number, maximum: number) => {
 const CODEX_MODELS = [
   "gpt-6.1-terra",
   "gpt-6-luna",
-  "gpt-6.1-sol",
-  "gpt-6-astra",
+  "gpt-6.2-sol",
+  "gpt-6.3-astra",
 ] as const;
 
 const CODEX_EFFORTS = ["low", "high"] as const;
@@ -78,7 +79,7 @@ The fixtures and grading are deterministic; live Codex time and token usage are 
       efforts: { default: CODEX_EFFORTS.join(","), type: "string" },
       models: { default: CODEX_MODELS.join(","), type: "string" },
       output: {
-        default: `.benchmarks/codex-discovery/${new Date().toISOString().replaceAll(":", "-")}`,
+        default: `.benchmarks/codex-discovery/${isoTimestamp().replaceAll(":", "-")}`,
         type: "string",
       },
       "prepare-only": { default: false, type: "boolean" },
@@ -118,9 +119,9 @@ The fixtures and grading are deterministic; live Codex time and token usage are 
   return {
     cases,
     conditions,
+    efforts,
     deadlineSeconds: number(values["deadline-seconds"], 10, 600),
     dryRun: values["dry-run"],
-    efforts,
     models: list(values.models),
     output: nodePath.resolve(values.output),
     prepareOnly: values["prepare-only"],

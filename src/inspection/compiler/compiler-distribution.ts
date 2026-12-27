@@ -4,44 +4,83 @@ import { Effect, FileSystem, Predicate, Schema } from "effect";
 import { createRequire } from "#typepeek/platform/node-module";
 import { platformPath as path } from "#typepeek/platform/platform-path";
 
+/** The Node modules that the SDK uses to tell glibc from musl on Linux. */
+interface SdkPlatformModules {
+  readonly childProcess: unknown;
+  readonly fs: unknown;
+}
+
 const sdkPlatformSchema = Schema.Struct({
-  getPlatformPackageName: Schema.declare((input): input is () => string =>
-    Predicate.isFunction(input)
+  getPlatformPackageName: Schema.declare(
+    (input): input is (modules: SdkPlatformModules) => string =>
+      Predicate.isFunction(input)
   ),
+});
+
+const taggedError = Schema.TaggedError;
+
+class CompilerDistributionError extends taggedError<
+  CompilerDistributionError,
+  { readonly brand: unique symbol }
+>()("CompilerDistributionError", {
+  cause: Schema.Defect(),
+  message: Schema.String,
+}) {}
+
+/** Asks the installed SDK which native package matches this host. */
+const sdkPlatformPackage = Effect.fnUntraced(function* sdkPlatformPackage(
+  sdkManifest: string
+) {
+  const platformFile = path.join(
+    path.dirname(sdkManifest),
+    "lib",
+    "platform.js"
+  );
+
+  const load = createRequire(sdkManifest);
+
+  const sdkPlatform = yield* Effect.try({
+    catch: (cause) =>
+      CompilerDistributionError.make({
+        cause,
+        message: "The TSRS platform module could not be loaded.",
+      }),
+    try: () => {
+      const loaded: unknown = load(platformFile);
+
+      return loaded;
+    },
+  });
+
+  const { getPlatformPackageName } =
+    yield* Schema.decodeUnknownEffect(sdkPlatformSchema)(sdkPlatform);
+
+  return yield* Schema.decodeEffect(Schema.String)(
+    getPlatformPackageName({
+      childProcess: load("node:child_process"),
+      fs: load("node:fs"),
+    })
+  );
 });
 
 export const resolveCompilerLibraryDirectory = Effect.fnUntraced(
   function* resolveCompilerLibraryDirectory(anchor: string | URL) {
     const fs = yield* FileSystem.FileSystem;
     const sdkManifest = createRequire(anchor).resolve("tsrs/package.json");
-    const require = createRequire(sdkManifest);
 
     const candidate =
       globalThis.__TYPEPEEK_COMPILER_PLATFORM__ ??
-      (yield* Effect.gen(function* sdkPlatformPackage() {
-        const platformFile = path.join(
-          path.dirname(sdkManifest),
-          "lib",
-          "platform.js"
-        );
+      (yield* sdkPlatformPackage(sdkManifest));
 
-        const sdkPlatform = yield* Effect.try(() => {
-          const loaded: unknown = require(platformFile);
-
-          return loaded;
-        });
-
-        const { getPlatformPackageName } =
-          yield* Schema.decodeUnknownEffect(sdkPlatformSchema)(sdkPlatform);
-
-        return yield* Schema.decodeEffect(Schema.String)(
-          getPlatformPackageName()
-        );
-      }));
-
-    const manifest = yield* Effect.try(() =>
-      require.resolve(`${candidate}/package.json`)
-    );
+    const manifest = yield* Effect.try({
+      catch: (cause) =>
+        CompilerDistributionError.make({
+          cause,
+          message: `The native dependency ${candidate} is not installed.`,
+        }),
+      try: () =>
+        createRequire(sdkManifest).resolve(`${candidate}/package.json`),
+    });
 
     const directory = path.dirname(manifest);
     const executable = process.platform === "win32" ? "tsrs.exe" : "tsrs";
@@ -62,10 +101,12 @@ export const COMPILER_LIBRARY_DIRECTORY = await Effect.runPromise(
   Effect.gen(function* compilerLibraryDirectory() {
     const fs = yield* FileSystem.FileSystem;
 
-    const anchor =
-      globalThis.__TYPEPEEK_COMPILED__ === true
-        ? yield* path.toFileUrl(yield* fs.realPath(process.execPath))
-        : import.meta.url;
+    if (globalThis.__TYPEPEEK_COMPILED__ !== true) {
+      return yield* resolveCompilerLibraryDirectory(import.meta.url);
+    }
+
+    const executable = yield* fs.realPath(process.execPath);
+    const anchor = yield* path.toFileUrl(executable);
 
     return yield* resolveCompilerLibraryDirectory(anchor);
   }).pipe(Effect.provide(layer))

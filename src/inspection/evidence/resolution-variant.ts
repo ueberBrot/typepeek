@@ -38,9 +38,9 @@ const canonicalDeclaration = function canonicalDeclaration(
   const canonicalDeclarationPath = resolver.canonicalPath(declarationPath);
 
   if (canonicalDeclarationPath === undefined) {
-    throw new UnsupportedInspectionError(
-      "The package has no readable declaration entrypoint."
-    );
+    throw UnsupportedInspectionError.make({
+      message: "The package has no readable declaration entrypoint.",
+    });
   }
 
   return canonicalDeclarationPath;
@@ -55,10 +55,11 @@ const resolveDeclarationPath = async function resolveDeclarationPath(
   const declarationPath = await resolver.resolve(specifier);
 
   if (declarationPath === undefined) {
-    throw new UnsupportedInspectionError(
-      missingDeclarationMessage ??
-        "The package has no readable declaration entrypoint."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        missingDeclarationMessage ??
+        "The package has no readable declaration entrypoint.",
+    });
   }
 
   const canonicalDeclarationPath = canonicalDeclaration(
@@ -71,9 +72,10 @@ const resolveDeclarationPath = async function resolveDeclarationPath(
       isPathWithin(root, canonicalDeclarationPath)
     )
   ) {
-    throw new UnsupportedInspectionError(
-      "The package declaration entrypoint escapes its installed package boundary."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        "The package declaration entrypoint escapes its installed package boundary.",
+    });
   }
 
   return canonicalDeclarationPath;
@@ -114,11 +116,11 @@ export const selectResolutionVariant = async function selectResolutionVariant({
         ? await readPublicSubpaths({
             declarationRoots,
             exports,
-            observeEvidenceDirectory:
-              compilerWorkSession.observeEvidenceDirectory,
             packageRoot,
             packageRootSpecifier,
             resolver,
+            observeEvidenceDirectory:
+              compilerWorkSession.observeEvidenceDirectory,
           })
         : [],
   };

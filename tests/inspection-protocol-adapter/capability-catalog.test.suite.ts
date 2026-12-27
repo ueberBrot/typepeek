@@ -44,10 +44,22 @@ const exampleInCurrentResolutionContext =
     return { ...record, resolutionContext: process.cwd() };
   };
 
+interface ReorderedCatalog {
+  readonly recoveryReasons: readonly string[];
+  readonly supportedIntents: readonly string[];
+}
+
+const isRejectedCatalog = (catalog: ReorderedCatalog): boolean =>
+  Result.isFailure(
+    Schema.decodeUnknownResult(inspectionCapabilitiesSchema)(catalog)
+  );
+
 export const registerCapabilityCatalogTests =
   function registerCapabilityCatalogTests(): void {
     test("publishes deterministic adapter capabilities without TypeScript enums", () => {
-      expect(inspectCapabilities()).toMatchObject({
+      const capabilities = inspectCapabilities();
+
+      expect(capabilities).toMatchObject({
         budgetDimensions: match.arrayContaining([
           "request-bytes",
           "analysis-deadline",
@@ -83,7 +95,31 @@ export const registerCapabilityCatalogTests =
           "inspect-signatures-without-supporting-types",
           "search-related-export-names",
         ],
-        requestDescriptors: match.arrayContaining([
+        responseOptions: [
+          {
+            appliesTo: ["signature-inspection", "inspection-plan"],
+            default: "structured",
+            name: "signatureEvidence",
+            values: ["structured", "exact", "both"],
+          },
+        ],
+        supportedIntents: [
+          "interface-overview",
+          "export-inspection",
+          "signature-inspection",
+          "export-search",
+          "public-subpath-discovery",
+          "declaration-inspection",
+          "member-inspection",
+          "member-discovery",
+          "inspection-plan",
+          "public-interface-comparison",
+        ],
+        supportedProtocolVersions: [INSPECTION_PROTOCOL_VERSION],
+      });
+
+      expect(capabilities.requestDescriptors).toStrictEqual(
+        match.arrayContaining([
           {
             example: {
               exportName: "ZodError",
@@ -136,29 +172,8 @@ export const registerCapabilityCatalogTests =
             ],
             intent: "public-interface-comparison",
           },
-        ]),
-        responseOptions: [
-          {
-            appliesTo: ["signature-inspection", "inspection-plan"],
-            default: "structured",
-            name: "signatureEvidence",
-            values: ["structured", "exact", "both"],
-          },
-        ],
-        supportedIntents: [
-          "interface-overview",
-          "export-inspection",
-          "signature-inspection",
-          "export-search",
-          "public-subpath-discovery",
-          "declaration-inspection",
-          "member-inspection",
-          "member-discovery",
-          "inspection-plan",
-          "public-interface-comparison",
-        ],
-        supportedProtocolVersions: [INSPECTION_PROTOCOL_VERSION],
-      });
+        ])
+      );
     });
 
     test("publishes one schema-valid capability catalog within its advertised bound", () => {
@@ -180,16 +195,8 @@ export const registerCapabilityCatalogTests =
         ),
         Buffer.byteLength(JSON.stringify(capabilities)) <=
           capabilities.limits.maxSerializedBytes,
-        Result.isFailure(
-          Schema.decodeUnknownResult(inspectionCapabilitiesSchema)(
-            reorderedCatalog
-          )
-        ),
-        Result.isFailure(
-          Schema.decodeUnknownResult(inspectionCapabilitiesSchema)(
-            reorderedRecoveryCatalog
-          )
-        ),
+        isRejectedCatalog(reorderedCatalog),
+        isRejectedCatalog(reorderedRecoveryCatalog),
         Object.isFrozen(capabilities),
         Object.isFrozen(capabilities.requestDescriptors),
       ]).toStrictEqual([true, true, true, true, true, true]);

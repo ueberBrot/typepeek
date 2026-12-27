@@ -4,6 +4,8 @@ import nodePath from "node:path";
 import type { Logger } from "@tanstack/ai";
 import { Predicate } from "effect";
 
+import { isoTimestamp } from "../support/timestamp.ts";
+
 const secretKey =
   /(?:authorization|password|apikey|accesstoken|refreshtoken|bearertoken|secret)$/iu;
 
@@ -41,7 +43,7 @@ export const createHarnessArtifacts = (directory: string) => {
         nodePath.join(directory, file),
         `${serializeHarnessArtifact({
           milliseconds: performance.now() - started,
-          timestamp: new Date().toISOString(),
+          timestamp: isoTimestamp(),
           value,
         })}\n`,
         { mode: 0o600 }
@@ -58,13 +60,13 @@ export const createHarnessArtifacts = (directory: string) => {
     };
 
   return {
+    record,
     logger: {
       debug: log("debug"),
       error: log("error"),
       info: log("info"),
       warn: log("warn"),
     } satisfies Logger,
-    record,
     verify: (): void => {
       if (failure !== undefined) {
         throw new Error("Harness artifacts could not be recorded.", {

@@ -85,8 +85,8 @@ export const typepeekFacts = function typepeekFacts(
     Schema.is(documentedSearchOutcomeSchema)(outcome)
       ? outcome.result.matches.map((moduleExport) => ({
           result: {
-            intent: "signature-inspection",
             moduleExport,
+            intent: "signature-inspection",
             specifier: outcome.result.specifier,
           },
           status: "success",

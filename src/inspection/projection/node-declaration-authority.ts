@@ -27,7 +27,7 @@ import {
   selectPublicStatements,
 } from "#typepeek/inspection/projection/public-declaration-selection";
 import { mapAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 const MAX_DECLARATION_GRAPH_DEPTH = 256;
 
@@ -38,10 +38,10 @@ const reserveDeclarationGraphNode = function reserveDeclarationGraphNode(
   reserveTraversalNode();
 
   if (depth > MAX_DECLARATION_GRAPH_DEPTH) {
-    throw new InspectionLimitError(
-      "declaration-graph",
-      "Inspection exceeded its declaration graph traversal limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "declaration-graph",
+      message: "Inspection exceeded its declaration graph traversal limit.",
+    });
   }
 };
 
@@ -78,7 +78,7 @@ const enqueueSymbolDeclarations = async function enqueueSymbolDeclarations(
 
   visitedSymbols.add(symbol);
 
-  const resolved = bitwiseAnd(symbol.flags, SymbolFlags.Alias)
+  const resolved = hasBits(symbol.flags, SymbolFlags.Alias)
     ? await aliasedSymbol(checker, symbol)
     : symbol;
 

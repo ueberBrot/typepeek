@@ -433,8 +433,8 @@ const defineRequest = function defineRequest<
 
   return Object.freeze({
     envelopeSchema,
-    intent: definition.intent,
     invalidOutcome,
+    intent: definition.intent,
     read(
       value: unknown
     ): NormalizedInspectionRequestByIntent[Intent] | undefined {

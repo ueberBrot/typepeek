@@ -27,9 +27,12 @@ const MAX_WORKSPACE_CONFIG_BYTES = 256 * 1024;
 const MAX_WORKSPACE_DISCOVERY_DEPTH = 32;
 const MAX_WORKSPACE_DISCOVERY_OPERATIONS = 16 * 1024;
 
-export class WorkspaceDiscoveryLimitError extends Error {
-  override name = "WorkspaceDiscoveryLimitError";
-}
+const taggedError = Schema.TaggedError;
+
+export class WorkspaceDiscoveryLimitError extends taggedError<
+  WorkspaceDiscoveryLimitError,
+  { readonly brand: unique symbol }
+>()("WorkspaceDiscoveryLimitError", {}) {}
 
 const stringValues = function stringValues(
   value: Schema.Json | undefined
@@ -205,7 +208,7 @@ const enforceDiscoveryDepth = function enforceDiscoveryDepth(
   depth: number
 ): void {
   if (depth > MAX_WORKSPACE_DISCOVERY_DEPTH) {
-    throw new WorkspaceDiscoveryLimitError();
+    throw WorkspaceDiscoveryLimitError.make();
   }
 };
 
@@ -215,7 +218,7 @@ const consumeDiscoveryOperation = function consumeDiscoveryOperation(
   state.operations += 1;
 
   if (state.operations > MAX_WORKSPACE_DISCOVERY_OPERATIONS) {
-    throw new WorkspaceDiscoveryLimitError();
+    throw WorkspaceDiscoveryLimitError.make();
   }
 };
 
@@ -258,7 +261,7 @@ const recordWorkspaceDirectory = function recordWorkspaceDirectory(
   state.directories.push(directory);
 
   if (state.directories.length > MAX_WORKSPACES) {
-    throw new WorkspaceDiscoveryLimitError();
+    throw WorkspaceDiscoveryLimitError.make();
   }
 };
 
@@ -323,13 +326,13 @@ const readBoundedText = Effect.fnUntraced(function* readBoundedText(
   }
 
   if (ByteSize.toBigInt(stat.value.size) > MAX_WORKSPACE_CONFIG_BYTES) {
-    return yield* Effect.die(new WorkspaceDiscoveryLimitError());
+    return yield* Effect.die(WorkspaceDiscoveryLimitError.make());
   }
 
   return yield* readBoundedFileText(fileName, MAX_WORKSPACE_CONFIG_BYTES).pipe(
     Effect.asSome,
     Effect.catchTag("ByteStreamLimitError", () =>
-      Effect.die(new WorkspaceDiscoveryLimitError())
+      Effect.die(WorkspaceDiscoveryLimitError.make())
     ),
     Effect.orElseSucceed(Option.none<string>)
   );
@@ -410,7 +413,7 @@ const findWorkspaceLayout = Effect.fnUntraced(function* findWorkspaceLayout(
     directory = parent;
   }
 
-  return yield* Effect.die(new WorkspaceDiscoveryLimitError());
+  return yield* Effect.die(WorkspaceDiscoveryLimitError.make());
 });
 
 const workspaceDeclaresPackage = Effect.fnUntraced(
@@ -502,7 +505,7 @@ const visitWorkspaceDirectory: (
             )
           : Effect.void;
       },
-      { discard: true }
+      { concurrency: 1, discard: true }
     );
   }
 );

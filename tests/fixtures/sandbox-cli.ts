@@ -121,8 +121,12 @@ switch (command) {
       break;
     }
 
+    const home = nodePath.join(root, "guests", name);
+
+    // The guest has its own home, so it can never touch this machine's login.
     const result = await runCommand("sh", ["-c", script], {
-      cwd: nodePath.join(root, "guests", name),
+      cwd: home,
+      env: { CODEX_HOME: nodePath.join(home, ".codex"), HOME: home },
       reject: false,
       stderr: "inherit",
       stdout: "inherit",

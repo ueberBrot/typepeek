@@ -247,12 +247,12 @@ const runStudy = async function runStudy(): Promise<void> {
     }
 
     const launch: Parameters<typeof captureCodex>[0] = {
-      codexHome: fixture.codexHome,
       configArguments,
+      prompt,
+      codexHome: fixture.codexHome,
       effort: plan.effort,
       model: plan.model,
       outputSchema: ANSWER_JSON_SCHEMA,
-      prompt,
       timeoutMilliseconds: options.deadlineSeconds * 1000,
       workspace: trial.workspace,
     };
@@ -322,12 +322,14 @@ const runStudy = async function runStudy(): Promise<void> {
 
     const attempt: CodexAttempt = {
       acquisition,
-      artifactDirectory: directory,
-      classification: classifyAttempt(result, telemetry),
       condition,
-      effort: plan.effort,
       error,
       evidenceHash,
+      seconds,
+      telemetry,
+      artifactDirectory: directory,
+      classification: classifyAttempt(result, telemetry),
+      effort: plan.effort,
       exitCode: result.exitCode ?? null,
       expectedFacts: oracle.facts,
       finalAnswer: grade,
@@ -344,9 +346,7 @@ const runStudy = async function runStudy(): Promise<void> {
       passed: error === null && acquisition.status === "complete",
       promptHash: hashText(prompt),
       repeat: plan.repeat,
-      seconds,
       task: plan.scenario.workload.id,
-      telemetry,
       timedOut: result.timedOut,
       timing: measureTaskTiming(result.events),
       wholeRunError: result.error,

@@ -26,8 +26,8 @@ const invalidProtocolWireInput = (
 ): ProtocolWireReading => ({
   accepted: false,
   error: {
-    message: "Typepeek received invalid protocol input.",
     reason,
+    message: "Typepeek received invalid protocol input.",
     status: "invalid-input",
     wireVersion: "1",
   },

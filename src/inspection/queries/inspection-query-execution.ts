@@ -70,10 +70,10 @@ const inspectModuleExports = async function inspectModuleExports(
   const exportedSymbols = await checker.getExportsOfModule(moduleSymbol);
 
   if (exportedSymbols.length > maximum) {
-    throw new InspectionLimitError(
-      "module-exports",
-      "Inspection exceeded its Module Export limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "module-exports",
+      message: "Inspection exceeded its Module Export limit.",
+    });
   }
 
   return exportedSymbols
@@ -207,10 +207,10 @@ const searchModuleExports = async function searchModuleExports(
   const exportedSymbols = await checker.getExportsOfModule(moduleSymbol);
 
   if (exportedSymbols.length > MAX_EXPORT_INDEX_CANDIDATES) {
-    throw new InspectionLimitError(
-      "export-search-candidates",
-      "Inspection exceeded its Module Export search limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "export-search-candidates",
+      message: "Inspection exceeded its Module Export search limit.",
+    });
   }
 
   const normalizedQuery = query.toLowerCase();
@@ -218,10 +218,10 @@ const searchModuleExports = async function searchModuleExports(
 
   const append = function append(match: ExportSearch["matches"][number]): void {
     if (matches.length >= MAX_EXPORT_SEARCH_MATCHES) {
-      throw new InspectionLimitError(
-        "export-search-matches",
-        "Inspection exceeded its Module Export search match limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "export-search-matches",
+        message: "Inspection exceeded its Module Export search match limit.",
+      });
     }
 
     matches.push(construction.exportSearchMatch(match));
@@ -471,7 +471,9 @@ export const executeInspectionQueries = async function executeInspectionQueries(
   const [result] = inspections;
 
   if (result === undefined) {
-    throw new UnsupportedInspectionError("Inspection has no query to execute.");
+    throw UnsupportedInspectionError.make({
+      message: "Inspection has no query to execute.",
+    });
   }
 
   return { result, status: "success" };

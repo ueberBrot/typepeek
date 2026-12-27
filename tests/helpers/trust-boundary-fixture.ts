@@ -320,12 +320,12 @@ const buildTrustBoundaryFixture = async function buildTrustBoundaryFixture(
   ];
 
   return {
-    cleanup: async () => {
-      await rm(fixtureRoot, { force: true, recursive: true });
-    },
     contexts,
     parentProjectSource,
     primaryContext,
+    cleanup: async () => {
+      await rm(fixtureRoot, { force: true, recursive: true });
+    },
     projectSource: nodePath.join(primaryContext, PROJECT_SOURCE_TS),
     staticInspectionPolicy: {
       executableArtifactPaths: [

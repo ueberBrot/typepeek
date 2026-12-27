@@ -27,7 +27,7 @@ import { isTypeOnlyAlias } from "#typepeek/inspection/compiler/compiler-syntax";
 import { UnsupportedInspectionError } from "#typepeek/inspection/model/errors";
 import { memberDeclarationSpaceSchema } from "#typepeek/inspection/model/member-path";
 import type { DeclarationSpace } from "#typepeek/inspection/model/protocol";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 const SYMBOL_FLAGS_BY_SPACE: Readonly<Record<DeclarationSpace, SymbolFlags>> = {
   namespace: SymbolFlags.Namespace,
@@ -57,7 +57,7 @@ export const resolveFocusedExportTarget =
     checker: Checker,
     symbol: CompilerSymbol
   ): Promise<CompilerSymbol> {
-    if (bitwiseAnd(symbol.flags, SymbolFlags.Alias) === 0) {
+    if (!hasBits(symbol.flags, SymbolFlags.Alias)) {
       return symbol;
     }
 
@@ -66,9 +66,10 @@ export const resolveFocusedExportTarget =
     const targetDeclarations = await declarationsOf(targetSymbol);
 
     if (targetDeclarations.length === 0) {
-      throw new UnsupportedInspectionError(
-        "The selected Module Export alias could not be resolved from Installed Evidence."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "The selected Module Export alias could not be resolved from Installed Evidence.",
+      });
     }
 
     return targetSymbol;
@@ -85,7 +86,7 @@ const isTypeOnlyExport = async function isTypeOnlyExport(
   for (
     let symbol: CompilerSymbol | undefined = exportedSymbol;
     symbol !== undefined &&
-    bitwiseAnd(symbol.flags, SymbolFlags.Alias) !== 0 &&
+    hasBits(symbol.flags, SymbolFlags.Alias) &&
     !visited.has(symbol);
     symbol = await checker.getImmediateAliasedSymbol(symbol)
   ) {
@@ -118,9 +119,10 @@ const isModuleExportValueAccessible =
     }
 
     if (declaration === undefined) {
-      throw new UnsupportedInspectionError(
-        "The selected Module Export has no module declaration provenance."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "The selected Module Export has no module declaration provenance.",
+      });
     }
 
     const moduleType = await checker.getTypeOfSymbolAtLocation(
@@ -154,7 +156,7 @@ const findFocusedExportAliasDeclaration =
   async function findFocusedExportAliasDeclaration(
     exportedSymbol: CompilerSymbol
   ): Promise<AliasDeclaration | undefined> {
-    if (bitwiseAnd(exportedSymbol.flags, SymbolFlags.Alias) === 0) {
+    if (!hasBits(exportedSymbol.flags, SymbolFlags.Alias)) {
       return undefined;
     }
 
@@ -162,9 +164,10 @@ const findFocusedExportAliasDeclaration =
     const declaration = declarationsResult.find(isAliasDeclaration);
 
     if (declaration === undefined) {
-      throw new UnsupportedInspectionError(
-        "The selected Module Export alias has no declaration provenance."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "The selected Module Export alias has no declaration provenance.",
+      });
     }
 
     return declaration;
@@ -217,9 +220,10 @@ const findModuleExportStarDeclaration =
     }
     /* oxlint-enable eslint/no-await-in-loop */
 
-    throw new UnsupportedInspectionError(
-      "The selected type-only Module Export has no export declaration provenance."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        "The selected type-only Module Export has no export declaration provenance.",
+    });
   };
 
 const focusedAliasTargetName = function focusedAliasTargetName(
@@ -263,7 +267,7 @@ export const resolveFocusedExportSymbol =
 
     const typeOnly =
       (await isTypeOnlyExport(checker, exportedSymbol)) ||
-      (bitwiseAnd(targetSymbol.flags, SymbolFlags.Value) !== 0 &&
+      (hasBits(targetSymbol.flags, SymbolFlags.Value) &&
         !(await isModuleExportValueAccessible(
           checker,
           moduleSymbol,
@@ -273,7 +277,7 @@ export const resolveFocusedExportSymbol =
 
     const aliasDeclaration =
       (await findFocusedExportAliasDeclaration(exportedSymbol)) ??
-      (typeOnly && bitwiseAnd(targetSymbol.flags, SymbolFlags.Type) === 0
+      (typeOnly && !hasBits(targetSymbol.flags, SymbolFlags.Type)
         ? await findModuleExportStarDeclaration(
             checker,
             moduleSymbol,
@@ -293,14 +297,13 @@ export const resolveFocusedExportSymbol =
       exportedSymbol,
       spaces: typeOnly
         ? ["type"]
-        : memberDeclarationSpaceSchema.literals.filter(
-            (space) =>
-              bitwiseAnd(targetSymbol.flags, SYMBOL_FLAGS_BY_SPACE[space]) !== 0
+        : memberDeclarationSpaceSchema.literals.filter((space) =>
+            hasBits(targetSymbol.flags, SYMBOL_FLAGS_BY_SPACE[space])
           ),
       targetSymbol,
       ...(aliasTargetName !== undefined && { aliasTargetName }),
       valueAccessible:
-        bitwiseAnd(targetSymbol.flags, SymbolFlags.Value) !== 0 && !typeOnly,
+        hasBits(targetSymbol.flags, SymbolFlags.Value) && !typeOnly,
     };
   };
 

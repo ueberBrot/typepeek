@@ -16,7 +16,7 @@ export const profileInspectionPhase = function profileInspectionPhase<Value>(
 
 export const completeInspectionProfile =
   function completeInspectionProfile(): undefined {
-    return undefined;
+    // Release builds keep the profile API but record nothing.
   };
 
 export const forwardInspectionProfile = (_serialized: Uint8Array) =>

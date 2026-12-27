@@ -791,9 +791,9 @@ describe("installed-evidence-proof", () => {
               recorder.observeFile(declarationPath, declaration, "declaration");
               recorder.observeResolution({
                 accessStyle,
+                kind,
                 allowedRoots: [packageRoot],
                 containingFile: nodePath.join(root, "consumer.ts"),
-                kind,
                 resolvedPath: declarationPath,
                 specifier: "dual",
               });
@@ -849,8 +849,8 @@ describe("installed-evidence-proof", () => {
           }
 
           recorder.observeResolution({
-            allowedRoots: resolution === "relative" ? [root] : [],
             containingFile,
+            allowedRoots: resolution === "relative" ? [root] : [],
             kind: "module",
             specifier:
               resolution === "relative" ? "./future.js" : "future-package",

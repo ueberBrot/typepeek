@@ -73,13 +73,11 @@ const hasInferredPublicReturn = function hasInferredPublicReturn(
 ) & {
   readonly body: Block;
 } {
-  if (
-    !(
-      isFunctionDeclaration(node) ||
-      isMethodDeclaration(node) ||
-      isGetAccessorDeclaration(node)
-    )
-  ) {
+  if (!(
+    isFunctionDeclaration(node) ||
+    isMethodDeclaration(node) ||
+    isGetAccessorDeclaration(node)
+  )) {
     return false;
   }
 

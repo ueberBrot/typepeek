@@ -11,6 +11,6 @@ export class CompilerTaskError extends taggedError<
 
 export const compilerTask = <Value>(run: () => Promise<Value>) =>
   Effect.tryPromise({
-    catch: (cause) => new CompilerTaskError({ cause }),
+    catch: (cause) => CompilerTaskError.make({ cause }),
     try: run,
   });

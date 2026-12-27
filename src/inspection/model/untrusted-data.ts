@@ -308,9 +308,9 @@ const defineSnapshotProperty = function defineSnapshotProperty(
   value: unknown
 ): void {
   Object.defineProperty(target, key, {
+    value,
     configurable: true,
     enumerable: true,
-    value,
     writable: true,
   });
 };

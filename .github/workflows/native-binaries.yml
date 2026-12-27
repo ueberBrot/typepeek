@@ -93,7 +93,7 @@ jobs:
         env:
           TYPEPEEK_NATIVE_MANAGER: npm
         run: >-
-          docker run --rm --volume "$PWD:/workspace" --workdir /workspace --env TYPEPEEK_NATIVE_MANAGER --env TYPEPEEK_NATIVE_NAME --env TYPEPEEK_NATIVE_PACKAGE --env TYPEPEEK_LAUNCHER_PACKAGE node:24-alpine3.22@sha256:191c9f0080fcbbc6547a85dc0ff7988072214a355aabdc1d2ec55a7dae5eea8a sh -eu -c 'npm install --global npm@11.19.1 --ignore-scripts && node node_modules/vitest/vitest.mjs run tests/native-cli-consumers.test.ts'
+          docker run --rm --volume "$PWD:/workspace" --workdir /workspace --env TYPEPEEK_NATIVE_MANAGER --env TYPEPEEK_NATIVE_NAME --env TYPEPEEK_NATIVE_PACKAGE --env TYPEPEEK_LAUNCHER_PACKAGE node:24-alpine3.22@sha256:191c9f0080fcbbc6547a85dc0ff7988072214a355aabdc1d2ec55a7dae5eea8a sh -eu -c 'npm install --global npm@11.21.3 --ignore-scripts && node node_modules/vitest/vitest.mjs run tests/native-cli-consumers.test.ts'
 
       # Tar preserves executable permissions and isolates each platform's files.
       - name: Archive native distribution

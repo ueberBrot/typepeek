@@ -985,9 +985,6 @@ export const materializeInstalledProgramAuthorityFixture =
         brokenNodeContext,
         brokenPrivateNodeContext,
         brokenStandardNodeContext,
-        cleanup: async () => {
-          await rm(fixtureRoot, { force: true, recursive: true });
-        },
         computedNameContext,
         conditionalTypeReferenceContext,
         decoratorContext,
@@ -1019,6 +1016,9 @@ export const materializeInstalledProgramAuthorityFixture =
         standardSpacesContext,
         supportingNodeContext,
         symlinkNodeContext,
+        cleanup: async () => {
+          await rm(fixtureRoot, { force: true, recursive: true });
+        },
       };
     } catch (error) {
       await rm(fixtureRoot, { force: true, recursive: true });

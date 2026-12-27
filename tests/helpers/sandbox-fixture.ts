@@ -22,6 +22,9 @@ export const createSandboxCliFixture = async () => {
 
   return {
     binary,
+    failCreate,
+    failRemove,
+    root,
     close: async () => {
       if (previousRoot === undefined) {
         delete process.env["TYPEPEEK_SBX_FIXTURE_ROOT"];
@@ -31,8 +34,5 @@ export const createSandboxCliFixture = async () => {
 
       await rm(root, { force: true, recursive: true });
     },
-    failCreate,
-    failRemove,
-    root,
   };
 };

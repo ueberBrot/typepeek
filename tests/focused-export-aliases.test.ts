@@ -236,6 +236,7 @@ describe("focused-export-aliases", () => {
     async (subpath, exportName) => {
       const { outcome } = await Effect.runPromise(
         invokeInspectionCore("inspection-plan", {
+          resolutionContext,
           queries: [
             { exportName, intent: "export-inspection" },
             { exportName, intent: "declaration-inspection" },
@@ -246,7 +247,6 @@ describe("focused-export-aliases", () => {
               memberPath: ["staticValue"],
             },
           ],
-          resolutionContext,
           specifier: `${specifier}/${subpath}`,
         })
       );
@@ -277,8 +277,8 @@ describe("focused-export-aliases", () => {
     async (subpath) => {
       const { outcome } = await Effect.runPromise(
         invokeInspectionCore("export-inspection", {
-          exportName: "StarWidget",
           resolutionContext,
+          exportName: "StarWidget",
           specifier: `${specifier}/${subpath}`,
         })
       );
@@ -305,12 +305,12 @@ describe("focused-export-aliases", () => {
     async (subpath, text) => {
       const { outcome } = await Effect.runPromise(
         invokeInspectionCore("inspection-plan", {
+          resolutionContext,
           queries: [
             { exportName: "factory", intent: "declaration-inspection" },
             { exportName: "factory", intent: "signature-inspection" },
             { exportName: "Space", intent: "declaration-inspection" },
           ],
-          resolutionContext,
           specifier: `${specifier}/${subpath}`,
         })
       );
@@ -345,6 +345,7 @@ describe("focused-export-aliases", () => {
     async (subpath) => {
       const { outcome } = await Effect.runPromise(
         invokeInspectionCore("inspection-plan", {
+          resolutionContext,
           queries: [
             { exportName: "Types", intent: "export-inspection" },
             {
@@ -356,7 +357,6 @@ describe("focused-export-aliases", () => {
               ],
             },
           ],
-          resolutionContext,
           specifier: `${specifier}/${subpath}`,
         })
       );

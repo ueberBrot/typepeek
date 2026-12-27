@@ -90,6 +90,8 @@ export interface CompilerWorkSession {
 }
 
 export interface CompilerWorkLimits {
+  /** Supplies a running compiler process. Its owner stays responsible for closing it. */
+  readonly connectNative?: () => CompilerSession;
   readonly owner?: CompilerSessionOwner;
   readonly evidenceObserver?: InstalledEvidenceObserver;
   readonly operations?: number;
@@ -225,7 +227,7 @@ const readPackageResolutionFile = function readPackageResolutionFile(
 
     return contents;
   } catch (error) {
-    if (error instanceof InspectionLimitError) {
+    if (Schema.is(InspectionLimitError)(error)) {
       throw error;
     }
 
@@ -374,6 +376,7 @@ const resolutionCapabilityRoots = function resolutionCapabilityRoots(
 export const createCompilerWorkSession = function createCompilerWorkSession({
   evidenceObserver,
   owner,
+  connectNative = () => new CompilerSession(undefined, owner),
   operations = INSPECTION_BUDGET_POLICY.compilerHostOperations,
   resolutionBytes = DEFAULT_COMPILER_RESOLUTION_BYTES,
 }: CompilerWorkLimits = {}): CompilerWorkSession {
@@ -389,8 +392,7 @@ export const createCompilerWorkSession = function createCompilerWorkSession({
 
   let native: CompilerSession | undefined;
 
-  const nativeSession = (): CompilerSession =>
-    (native ??= new CompilerSession(undefined, owner));
+  const nativeSession = (): CompilerSession => (native ??= connectNative());
 
   const resolvers = new Map<string, ModuleResolver>();
 
@@ -411,10 +413,10 @@ export const createCompilerWorkSession = function createCompilerWorkSession({
     resolutionByteCount += count;
 
     if (resolutionByteCount > resolutionBytes) {
-      throw new InspectionLimitError(
-        COMPILER_HOST_BYTES,
-        COMPILER_BYTES_LIMIT_MESSAGE
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: COMPILER_HOST_BYTES,
+        message: COMPILER_BYTES_LIMIT_MESSAGE,
+      });
     }
   };
 
@@ -422,10 +424,10 @@ export const createCompilerWorkSession = function createCompilerWorkSession({
     operationCount += count;
 
     if (operationCount > operations) {
-      throw new InspectionLimitError(
-        "compiler-host-work",
-        "Inspection exceeded its compiler host work limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "compiler-host-work",
+        message: "Inspection exceeded its compiler host work limit.",
+      });
     }
   };
 
@@ -617,9 +619,9 @@ export const createCompilerWorkSession = function createCompilerWorkSession({
       return nativeSession();
     },
     packageBoundaryObserver: {
+      readManifest,
       observeEvidenceFilePresence:
         evidenceObserver?.observeFilePresence ?? constVoid,
-      readManifest,
       reserveOperation: reserveOperations,
     },
     readEvidenceFileFormat: (

@@ -37,7 +37,7 @@ import {
 } from "#typepeek/inspection/model/errors";
 import { platformPath as nodePath } from "#typepeek/platform/platform-path";
 import { mapAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 const UNRESOLVED_REEXPORT_MESSAGE =
   "A declaration re-export could not be resolved from Installed Evidence.";
@@ -67,10 +67,10 @@ const reserveDeclarationGraphNodes = function reserveDeclarationGraphNodes(
   traversal.nodeCount += count;
 
   if (traversal.nodeCount > INSPECTION_BUDGET_POLICY.declarationGraphNodes) {
-    throw new InspectionLimitError(
-      "declaration-graph",
-      "Inspection exceeded its declaration graph traversal limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "declaration-graph",
+      message: "Inspection exceeded its declaration graph traversal limit.",
+    });
   }
 };
 
@@ -87,7 +87,9 @@ const visitedDeclarationEntry = function visitedDeclarationEntry(
 
 const unresolvedDeclarationReference =
   function unresolvedDeclarationReference(): UnsupportedInspectionError {
-    return new UnsupportedInspectionError(UNRESOLVED_REEXPORT_MESSAGE);
+    return UnsupportedInspectionError.make({
+      message: UNRESOLVED_REEXPORT_MESSAGE,
+    });
   };
 
 const requiredProgramSourceFile = async function requiredProgramSourceFile(
@@ -215,13 +217,17 @@ const resolvedModuleDeclarations = async function resolvedModuleDeclarations(
   const referencedModule = await symbolAtLocation(checker, moduleSpecifier);
 
   if (referencedModule === undefined) {
-    throw new UnsupportedInspectionError(UNRESOLVED_REEXPORT_MESSAGE);
+    throw UnsupportedInspectionError.make({
+      message: UNRESOLVED_REEXPORT_MESSAGE,
+    });
   }
 
   const declarations = (await declarationsOf(referencedModule)) ?? [];
 
   if (declarations.length === 0) {
-    throw new UnsupportedInspectionError(UNRESOLVED_REEXPORT_MESSAGE);
+    throw UnsupportedInspectionError.make({
+      message: UNRESOLVED_REEXPORT_MESSAGE,
+    });
   }
 
   return declarations;
@@ -256,7 +262,7 @@ const reExportedStatementDeclarations =
           const symbol = await checker.getSymbolAtLocation(element.name);
 
           const resolved =
-            symbol !== undefined && bitwiseAnd(symbol.flags, SymbolFlags.Alias)
+            symbol !== undefined && hasBits(symbol.flags, SymbolFlags.Alias)
               ? await aliasedSymbol(checker, symbol)
               : symbol;
 
@@ -350,10 +356,10 @@ const descendantImportTypeSpecifiers = function descendantImportTypeSpecifiers(
       depth > MAX_DECLARATION_GRAPH_DEPTH ||
       traversal.nodeCount > INSPECTION_BUDGET_POLICY.declarationGraphNodes
     ) {
-      throw new InspectionLimitError(
-        "declaration-graph",
-        "Inspection exceeded its declaration graph traversal limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "declaration-graph",
+        message: "Inspection exceeded its declaration graph traversal limit.",
+      });
     }
 
     const specifier = importTypeSpecifier(node);

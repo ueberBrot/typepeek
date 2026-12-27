@@ -22,8 +22,8 @@ export const processExecutable = Effect.fnUntraced(function* processExecutable(
   if (process.platform !== "win32" || script === undefined) {
     return {
       args,
-      env: options.env,
       executable,
+      env: options.env,
       extendEnv: options.extendEnv ?? true,
     };
   }

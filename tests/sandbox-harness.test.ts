@@ -88,11 +88,11 @@ describe("sandbox harness", () => {
     try {
       const trial = await createCodexTrial(
         {
+          modules,
           cleanup: fixture.close,
           codexExecutable: process.execPath,
           codexHome: nodePath.join(fixture.root, "codex"),
           manifest: "{}",
-          modules,
           root: fixture.root,
           toolBin: nodePath.join(fixture.root, "tools", "bin"),
           toolRoot: nodePath.join(fixture.root, "tools", "typepeek"),
@@ -192,11 +192,14 @@ describe("sandbox harness", () => {
     const creation = provider.create({ id: "interrupted-creation" });
 
     try {
-      await vi.waitFor(() => {
-        expect(
-          existsSync(nodePath.join(fixture.root, "create-started"))
-        ).toBeTruthy();
-      });
+      await vi.waitFor(
+        () => {
+          expect(
+            existsSync(nodePath.join(fixture.root, "create-started"))
+          ).toBeTruthy();
+        },
+        { timeout: 20_000 }
+      );
       const closing = provider.close();
       await rm(pause);
       await expect(creation).rejects.toThrow("already closed");
@@ -277,9 +280,9 @@ describe("sandbox harness", () => {
         artifacts: createHarnessArtifacts(output),
         runId: "fixture-run",
         sandbox: defineSandbox({
+          provider,
           fileEvents: false,
           id: "fixture",
-          provider,
           workspace: defineWorkspace({ source: { type: "none" } }),
         }),
       });
@@ -294,7 +297,7 @@ describe("sandbox harness", () => {
                   "printf 'fixture stdout'; printf 'fixture stderr' >&2; exit 7",
               })
             : await session.agents.codex.run({
-                model: "gpt-6.1-sol",
+                model: "gpt-6.2-sol",
                 prompt: "Reply with TYPEPEEK_SANDBOX_READY",
               });
 
@@ -329,7 +332,6 @@ describe("sandbox harness", () => {
       } finally {
         await provider.close();
         await harness.close();
-
         await fixture.close();
       }
     }

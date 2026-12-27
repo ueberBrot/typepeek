@@ -7,9 +7,9 @@ export const assertMergedDeclarationLimit =
     declarations: readonly unknown[]
   ): void {
     if (declarations.length > MAX_DECLARATIONS_PER_SYMBOL) {
-      throw new InspectionLimitError(
-        "merged-declarations",
-        "Inspection exceeded its declaration merge limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "merged-declarations",
+        message: "Inspection exceeded its declaration merge limit.",
+      });
     }
   };

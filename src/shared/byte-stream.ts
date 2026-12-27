@@ -23,7 +23,7 @@ export const boundedByteStream = <E, R>(
     ),
     Stream.mapEffect(({ bytes, chunk }) =>
       bytes > limit
-        ? Effect.fail(new ByteStreamLimitError({ limit }))
+        ? Effect.fail(ByteStreamLimitError.make({ limit }))
         : Effect.succeed(chunk)
     )
   );
@@ -43,7 +43,7 @@ export const collectByteStream = Effect.fnUntraced(function* collectByteStream<
       );
 
       if (required > limit) {
-        return Effect.fail(new ByteStreamLimitError({ limit }));
+        return Effect.fail(ByteStreamLimitError.make({ limit }));
       }
 
       return Effect.sync(() => {

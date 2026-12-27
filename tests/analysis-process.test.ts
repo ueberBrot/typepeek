@@ -454,6 +454,7 @@ describe("analysis-process", () => {
 
   it("accepts exactly one bounded result from a cleanly exited analysis process", () =>
     Effect.gen(verifyEffectScenario));
+
   it("reaps the analysis process before caller Fiber interruption completes", () => {
     const readyPath = nodePath.join(fixtureRoot, "interruption-ready");
     const terminationPath = nodePath.join(fixtureRoot, "interruption-sigterm");

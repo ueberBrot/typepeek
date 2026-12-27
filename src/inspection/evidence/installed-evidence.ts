@@ -165,9 +165,9 @@ const selectNodeDeclarationProvider =
     compilerWorkSession: CompilerWorkSession
   ): Promise<InspectableModuleSelection> {
     if (!isKnownNodePlatformSpecifier(request.specifier)) {
-      throw new UnsupportedInspectionError(
-        `Node Platform Module "${request.specifier}" is not a known Node runtime module.`
-      );
+      throw UnsupportedInspectionError.make({
+        message: `Node Platform Module "${request.specifier}" is not a known Node runtime module.`,
+      });
     }
 
     const { packageBoundaryObserver } = compilerWorkSession;
@@ -179,19 +179,19 @@ const selectNodeDeclarationProvider =
     );
 
     if (provider === undefined) {
-      throw new UnsupportedInspectionError(
-        `Node Platform Module "${request.specifier}" has no visible @types/node Declaration Provider.`
-      );
+      throw UnsupportedInspectionError.make({
+        message: `Node Platform Module "${request.specifier}" has no visible @types/node Declaration Provider.`,
+      });
     }
 
     return {
       compilerWorkSession,
+      packageBoundaryObserver,
       declarationAuthority: {
         declarationPath: provider.declarationPath,
         root: provider.root,
       },
       kind: "platform",
-      packageBoundaryObserver,
       providerIdentity: provider.manifest.packageIdentity,
       readNodeDeclarationProvider: async (): Promise<undefined> => {
         await Promise.resolve(undefined);
@@ -330,9 +330,10 @@ const selectedDeclarationPackage = function selectedDeclarationPackage(
     }
   }
 
-  throw new UnsupportedInspectionError(
-    "The declaration entrypoint has no installed Declaration Provider."
-  );
+  throw UnsupportedInspectionError.make({
+    message:
+      "The declaration entrypoint has no installed Declaration Provider.",
+  });
 };
 
 const separateProviderAmbientSpecifier =
@@ -397,9 +398,10 @@ const selectPackageDeclarationProvider =
     const packageSpecifier = parsePackageSpecifier(request.specifier);
 
     if (packageSpecifier === undefined) {
-      throw new StaticBoundaryInspectionError(
-        "The requested Specifier is outside the static Inspectable Module boundary."
-      );
+      throw StaticBoundaryInspectionError.make({
+        message:
+          "The requested Specifier is outside the static Inspectable Module boundary.",
+      });
     }
 
     const { packageBoundaryObserver } = compilerWorkSession;
@@ -457,12 +459,13 @@ const selectPackageDeclarationProvider =
     );
 
     return {
+      compilerWorkSession,
+      packageBoundaryObserver,
       ambientSpecifier: separateProviderAmbientSpecifier(
         declarationPackage.root,
         canonicalPackageRoot,
         request.specifier
       ),
-      compilerWorkSession,
       declarationAuthority: {
         declarationPath: resolutionVariant.declarationPath,
         root: {
@@ -471,7 +474,6 @@ const selectPackageDeclarationProvider =
         },
       },
       kind: "package",
-      packageBoundaryObserver,
       providerIdentity: declarationPackage.identity,
       readNodeDeclarationProvider: async () =>
         await visibleNodeDeclarationProvider(
@@ -538,6 +540,7 @@ const materializeInspectableModule =
 
     return {
       checker,
+      moduleSymbol,
       declarationProvenance: (declarationPath) =>
         readDeclarationProvenance(
           selection.repositoryRoot,
@@ -546,7 +549,6 @@ const materializeInspectableModule =
           declarationPath,
           selection.packageBoundaryObserver
         ),
-      moduleSymbol,
       get publicSubpaths() {
         return selection.readPublicSubpaths();
       },

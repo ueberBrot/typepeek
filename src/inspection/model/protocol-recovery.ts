@@ -84,9 +84,9 @@ const recoveryCandidates = function recoveryCandidates(
           protocolRecoveryReasonSchemas.signaturesWithoutSupportingTypes
             .literal,
         request: {
+          request,
           intent: "signature-inspection",
           protocolVersion: INSPECTION_PROTOCOL_VERSION,
-          request,
           response: { signatureEvidence: "structured" },
         },
       },

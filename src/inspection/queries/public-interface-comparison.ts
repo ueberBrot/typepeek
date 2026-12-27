@@ -1,3 +1,5 @@
+import { Schema } from "effect";
+
 import { InspectionLimitError } from "#typepeek/inspection/model/errors";
 import type {
   InspectionFailure,
@@ -42,7 +44,7 @@ const difference = function difference<Value>(
 const comparisonConstructionFailure = function comparisonConstructionFailure(
   cause: unknown
 ): InspectionFailure {
-  return cause instanceof InspectionLimitError
+  return Schema.is(InspectionLimitError)(cause)
     ? {
         exceededBudget: cause.exceededBudget,
         message: cause.message,

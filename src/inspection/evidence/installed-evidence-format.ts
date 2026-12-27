@@ -380,8 +380,8 @@ export const expandEvidenceProof = function expandEvidenceProof(
     }),
     directories: proof.directories.map(([index, entries, sha256]) => ({
       entries,
-      path: path(index),
       sha256,
+      path: path(index),
     })),
     files: proof.files.map(([kind, index, sha256, sourceFormat]) => ({
       kind,

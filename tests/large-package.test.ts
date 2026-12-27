@@ -117,8 +117,8 @@ describe("large-package", () => {
   it("resolves a package's own Public Subpath without a dependency on itself", async () => {
     const { outcome } = await Effect.runPromise(
       invokeInspectionCore("signature-inspection", {
-        exportName: "inspect",
         resolutionContext,
+        exportName: "inspect",
         specifier: "self-referencing-package",
       })
     );
@@ -169,7 +169,7 @@ describe("large-package", () => {
 
       expect(outcome).toMatchObject({
         result: {
-          exportPage: { complete: false, cursor, totalModuleExports: 600 },
+          exportPage: { cursor, complete: false, totalModuleExports: 600 },
         },
         status: "success",
       });

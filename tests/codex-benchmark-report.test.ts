@@ -31,6 +31,8 @@ const attempt = function attempt(
   tokens: number
 ): CodexAttempt {
   return {
+    condition,
+    seconds,
     acquisition: {
       acquisitionModelUsage: null,
       evidenceBytes: tokens * 4,
@@ -58,7 +60,6 @@ const attempt = function attempt(
     },
     artifactDirectory: "/unused",
     classification: "task",
-    condition,
     effort: "low",
     error: null,
     evidenceHash: "evidence",
@@ -68,7 +69,6 @@ const attempt = function attempt(
     passed: true,
     promptHash: "prompt",
     repeat: 0,
-    seconds,
     task: "semver-clean",
     telemetry: codexTelemetry(
       JSON.stringify({
@@ -83,6 +83,7 @@ const attempt = function attempt(
 const report = function report(attempts: readonly CodexAttempt[]) {
   return summarizeCodexStudy({
     attempts,
+    options,
     identity: {
       adapter: "package",
       architecture: "test",
@@ -102,7 +103,6 @@ const report = function report(attempts: readonly CodexAttempt[]) {
       skillHash: "skill",
       workspace: "/consumer",
     },
-    options,
     scenarios: selectCodexScenarios(options.cases),
     status: "complete",
     version: "test",

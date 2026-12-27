@@ -76,10 +76,10 @@ export class ResultConstructionBudget {
       this.#bytes > MAX_RESULT_CONSTRUCTION_BYTES ||
       this.#nodes > MAX_RESULT_CONSTRUCTION_NODES
     ) {
-      throw new InspectionLimitError(
-        "result-construction",
-        "Inspection exceeded its output limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "result-construction",
+        message: "Inspection exceeded its output limit.",
+      });
     }
 
     this.#fragmentSizes.set(value, size);

@@ -213,10 +213,10 @@ export const inspectPackageDocumentation =
     }
 
     if (Buffer.byteLength(documentation) > MAX_DOCUMENTATION_BYTES) {
-      throw new InspectionLimitError(
-        "package-documentation",
-        "Inspection exceeded its Package Documentation limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "package-documentation",
+        message: "Inspection exceeded its Package Documentation limit.",
+      });
     }
 
     return {

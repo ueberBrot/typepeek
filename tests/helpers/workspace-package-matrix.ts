@@ -339,10 +339,10 @@ const materializeWorkspaceInstallation =
     ]);
 
     const version = await installDeclaredPackages({
+      packageManager,
       cacheRoot: fixtureRoot,
       diagnosticContext: `${packageManager.manager} workspace Supported Installation in Resolution Context ${repositoryRoot}`,
       offline: true,
-      packageManager,
       resolutionContext: repositoryRoot,
     });
 
@@ -357,6 +357,7 @@ const materializeWorkspaceInstallation =
     return {
       consumerOneContext,
       consumerTwoContext,
+      version,
       hiddenWorkspaceInstalledElsewhere: await installedPackageExists(
         repositoryRoot,
         consumerTwoContext,
@@ -374,7 +375,6 @@ const materializeWorkspaceInstallation =
         consumerOneContext
       ),
       sourceWorkspacePackage: SOURCE_WORKSPACE_PACKAGE,
-      version,
     };
   };
 

@@ -70,9 +70,9 @@ const matrix = summarizeComparisonMatrix(attempts, study.options.cases);
 
 const data = {
   attempts,
+  matrix,
   codexVersion: study.codexVersion,
   identity: study.identity,
-  matrix,
   options: study.options,
   schemaVersion: 1,
   source: {

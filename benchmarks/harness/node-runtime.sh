@@ -2,7 +2,7 @@
 set -eu
 
 version=$(cat .node-version)
-if [ "$version" != '24.22.2' ]; then
+if [ "$version" != '24.24.0' ]; then
 	echo 'Update the sandbox runtime checksums for the pinned Node version.' >&2
 	exit 1
 fi
@@ -10,11 +10,11 @@ fi
 case $(uname -m) in
 aarch64 | arm64)
 	architecture=arm64
-	checksum=95c264150aceb7f3437a29fd6984924f5f8d1511ea3cbd6c508b83f6c555dae2
+	checksum=b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8
 	;;
 x86_64)
 	architecture=x64
-	checksum=361718c444e49af2ca5a110c83ba6a8901143f23ab285ebbef0341f391f482a9
+	checksum=dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937
 	;;
 *)
 	echo 'The sandbox requires Linux arm64 or x64.' >&2

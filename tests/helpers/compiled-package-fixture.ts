@@ -1516,8 +1516,8 @@ export const materializeCompiledPackageFixture =
     );
 
     await installPackedPackagesWithNpm({
-      diagnosticContext: `compiled Package Module fixtures in Resolution Context ${repositoryRoot}`,
       npmCacheRoot,
+      diagnosticContext: `compiled Package Module fixtures in Resolution Context ${repositoryRoot}`,
       packagePaths: tarballPaths,
       resolutionContext: repositoryRoot,
     });

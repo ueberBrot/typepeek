@@ -6,6 +6,7 @@ import type {
 } from "@tanstack/ai-sandbox";
 import { sbxSandbox } from "@tanstack/ai-sandbox-docker";
 
+import { secureRandomUUID } from "#typepeek/platform/platform-crypto";
 import { runCommand } from "#typepeek/platform/process-command";
 import type { CommandCaptureOptions } from "#typepeek/platform/process-command";
 
@@ -58,7 +59,7 @@ export const codexSandboxCreateArguments = (
   ];
 };
 
-/** Provision Docker's Codex auth configuration, then use TanStack's handle. */
+/** Provision Docker's Codex agent, then use TanStack's handle. */
 export const codexSandbox = (
   options: CodexSandboxOptions = {}
 ): OwnedCodexSandbox => {
@@ -99,10 +100,12 @@ export const codexSandbox = (
     }
 
     if (input.env !== undefined && Object.keys(input.env).length > 0) {
-      throw new Error("Codex sandboxes use Docker-managed host OAuth.");
+      throw new Error(
+        "Codex sandboxes use the login that Docker stores, not environment variables."
+      );
     }
 
-    const id = `typepeek-${crypto.randomUUID()}`;
+    const id = `typepeek-${secureRandomUUID()}`;
 
     const processOptions: CommandCaptureOptions =
       input.signal === undefined
@@ -157,6 +160,7 @@ export const codexSandbox = (
   };
 
   return {
+    destroy,
     capabilities: () => transport.capabilities(),
     close: async () => {
       closed = true;
@@ -173,7 +177,6 @@ export const codexSandbox = (
         pending.delete(creation);
       }
     },
-    destroy,
     name: "sbx",
     resume: async (input) => {
       const handle = await transport.resume(input);

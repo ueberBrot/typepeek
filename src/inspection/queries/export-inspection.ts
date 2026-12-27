@@ -51,7 +51,7 @@ import {
   resolvePublicMemberPath,
 } from "#typepeek/inspection/queries/member-inspection";
 import { mapAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 const MAX_NAMESPACE_MEMBERS = 128;
 
@@ -118,9 +118,10 @@ const assertSupportedSelectedDeclarationKind =
     );
 
     if (selectedDeclarationIsUnsupported(declarations, aliasDeclaration)) {
-      throw new UnsupportedInspectionError(
-        "The selected Module Export contains an unsupported declaration kind."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "The selected Module Export contains an unsupported declaration kind.",
+      });
     }
   };
 
@@ -131,16 +132,17 @@ const assertNamespaceTraversalAllowed =
     depth: number
   ): void {
     if (depth > MAX_NAMESPACE_DEPTH) {
-      throw new InspectionLimitError(
-        "namespace-depth",
-        "Inspection exceeded its namespace traversal depth limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "namespace-depth",
+        message: "Inspection exceeded its namespace traversal depth limit.",
+      });
     }
 
     if (state.visited.has(symbol)) {
-      throw new UnsupportedInspectionError(
-        "The selected Module Export contains a circular namespace re-export."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "The selected Module Export contains a circular namespace re-export.",
+      });
     }
   };
 
@@ -151,10 +153,10 @@ const reserveNamespaceMembers = function reserveNamespaceMembers(
   state.memberCount += count;
 
   if (state.memberCount > MAX_NAMESPACE_MEMBERS) {
-    throw new InspectionLimitError(
-      "namespace-members",
-      "Inspection exceeded its namespace member limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "namespace-members",
+      message: "Inspection exceeded its namespace member limit.",
+    });
   }
 };
 
@@ -183,7 +185,7 @@ const namespaceInspection = {
     state: NamespaceTraversalState,
     depth: number
   ): Promise<readonly NamespaceMemberEvidence[]> {
-    if (bitwiseAnd(symbol.flags, SymbolFlags.Module) === 0) {
+    if (!hasBits(symbol.flags, SymbolFlags.Module)) {
       return [];
     }
 
@@ -369,9 +371,10 @@ export const createModuleExportInspection =
           memberPath.length === MAX_MEMBER_PATH_SEGMENTS &&
           discovery.totalMembers > 0
         ) {
-          throw new UnsupportedInspectionError(
-            "Member Discovery cannot select children beyond the Member path depth limit."
-          );
+          throw UnsupportedInspectionError.make({
+            message:
+              "Member Discovery cannot select children beyond the Member path depth limit.",
+          });
         }
 
         return {

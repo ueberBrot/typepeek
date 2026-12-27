@@ -11,7 +11,11 @@ import {
 } from "#typepeek/inspection/compiler/compiler-distribution";
 import type { CompilerWorkSession } from "#typepeek/inspection/compiler/compiler-work-session";
 import { InstalledDeclarationResolution } from "#typepeek/inspection/compiler/installed-declaration-resolution";
-import { INSPECTION_STANDARD_LIBRARY } from "#typepeek/inspection/compiler/typescript-standard-library";
+import {
+  INSPECTION_STANDARD_LIBRARY,
+  isTypeScriptStandardLibraryDeclaration,
+  standardLibraryReferences,
+} from "#typepeek/inspection/compiler/typescript-standard-library";
 import {
   evidencePathExists,
   readBoundedUtf8File,
@@ -26,18 +30,17 @@ import {
 } from "#typepeek/inspection/model/errors";
 import { platformPath as nodePath } from "#typepeek/platform/platform-path";
 
+interface SourceDependencies {
+  readonly declarations: readonly string[];
+  readonly libraries: readonly string[];
+}
+
 /** Materializes only authorized Installed Evidence into an immutable SDK filesystem. */
 export class InstalledProgramLoader {
   private readonly resolution: InstalledDeclarationResolution;
   private readonly texts = new Map<string, string>();
   private readonly pendingTexts = new Map<string, string>();
-  private readonly dependencies = new Map<
-    string,
-    {
-      readonly declarations: readonly string[];
-      readonly libraries: readonly string[];
-    }
-  >();
+  private readonly dependencies = new Map<string, SourceDependencies>();
   private readonly scanned = new Set<string>();
   private snapshot: Snapshot | undefined;
   private byteCount = 0;
@@ -130,10 +133,10 @@ export class InstalledProgramLoader {
     this.fileCount += 1;
 
     if (this.fileCount > INSPECTION_BUDGET_POLICY.declarationSourceFiles) {
-      throw new InspectionLimitError(
-        "declaration-files",
-        "Inspection exceeded its declaration file limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "declaration-files",
+        message: "Inspection exceeded its declaration file limit.",
+      });
     }
 
     const text = readBoundedUtf8File(
@@ -150,6 +153,42 @@ export class InstalledProgramLoader {
     this.resolution.observeSource(fileName, canonical, text);
 
     return text;
+  }
+
+  private async dependenciesOf(
+    fileName: string
+  ): Promise<SourceDependencies | undefined> {
+    const known = this.dependencies.get(fileName);
+
+    if (known !== undefined) {
+      return known;
+    }
+
+    const text = this.readSource(fileName);
+
+    if (text === undefined) {
+      return undefined;
+    }
+
+    const dependencies = isTypeScriptStandardLibraryDeclaration(fileName)
+      ? { declarations: [], libraries: standardLibraryReferences(text) }
+      : await this.scanDependencies(fileName, text);
+
+    this.dependencies.set(fileName, dependencies);
+
+    return dependencies;
+  }
+
+  private async scanDependencies(
+    fileName: string,
+    text: string
+  ): Promise<SourceDependencies> {
+    await using lease = await this.work.native.api.createSourceFile(
+      fileName,
+      text
+    );
+
+    return await this.resolution.scanSource(lease.sourceFile);
   }
 
   async createProgram(
@@ -182,21 +221,7 @@ export class InstalledProgramLoader {
       }
 
       this.scanned.add(key);
-      let dependencies = this.dependencies.get(fileName);
-
-      if (dependencies === undefined) {
-        const text = this.readSource(fileName);
-
-        if (text !== undefined) {
-          await using lease = await this.work.native.api.createSourceFile(
-            fileName,
-            text
-          );
-
-          dependencies = await this.resolution.scanSource(lease.sourceFile);
-          this.dependencies.set(fileName, dependencies);
-        }
-      }
+      const dependencies = await this.dependenciesOf(fileName);
 
       if (dependencies !== undefined) {
         pending.push(...dependencies.declarations);
@@ -250,9 +275,10 @@ export class InstalledProgramLoader {
     const program = this.snapshot.operation?.createdPrograms?.[0];
 
     if (program === undefined) {
-      throw new UnsupportedInspectionError(
-        "The native compiler could not materialize Installed Evidence."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "The native compiler could not materialize Installed Evidence.",
+      });
     }
 
     this.pendingTexts.clear();

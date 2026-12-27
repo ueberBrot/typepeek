@@ -41,7 +41,10 @@ const readBoundedUtf8 = function readBoundedUtf8(
     totalBytesRead += bytesRead;
 
     if (totalBytesRead > maxBytes) {
-      throw new InspectionLimitError(exceededBudget, limitMessage);
+      throw InspectionLimitError.make({
+        exceededBudget,
+        message: limitMessage,
+      });
     }
 
     chunks.push(buffer.subarray(0, bytesRead));
@@ -164,10 +167,10 @@ export const canonicalEvidenceCandidatePath =
 
     for (let depth = 0; ; depth += 1) {
       if (depth > MAX_CANONICAL_CANDIDATE_DEPTH) {
-        throw new InspectionLimitError(
-          "compiler-host-work",
-          "Inspection exceeded its compiler host work limit."
-        );
+        throw InspectionLimitError.make({
+          exceededBudget: "compiler-host-work",
+          message: "Inspection exceeded its compiler host work limit.",
+        });
       }
 
       const canonicalAncestor = canonicalEvidencePath(current);

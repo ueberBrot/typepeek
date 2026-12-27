@@ -8,6 +8,7 @@ import {
   readInspectionCacheCandidate,
 } from "#typepeek/inspection/cache/inspection-cache-storage";
 import { COMPILER_VERSION } from "#typepeek/inspection/compiler/compiler-metadata";
+import type { CompilerWorkLimits } from "#typepeek/inspection/compiler/compiler-work-session";
 import type { InspectableModuleSelection } from "#typepeek/inspection/evidence/installed-evidence";
 import type { InstalledEvidenceProof } from "#typepeek/inspection/evidence/installed-evidence-fingerprint";
 import { installedEvidenceProofStillMatches } from "#typepeek/inspection/evidence/installed-evidence-proof";
@@ -42,6 +43,7 @@ export const createInspectionCacheIdentity =
     selection: InspectionCacheSelection
   ): InspectionCacheIdentity | undefined {
     const candidate = {
+      request,
       budgetPolicy: INSPECTION_BUDGET_POLICY.identity,
       cacheSemantics: INSPECTION_CACHE_SEMANTICS,
       compilerVersion: COMPILER_VERSION,
@@ -53,7 +55,6 @@ export const createInspectionCacheIdentity =
         resolutionContextDirectory: selection.resolutionContextDirectory,
         resultIdentity: selection.resultIdentity,
       },
-      request,
       typepeekVersion: TYPEPEEK_VERSION,
     };
 
@@ -70,14 +71,16 @@ export const createInspectionCacheIdentity =
 export const readInspectionCacheOutcome =
   async function readInspectionCacheOutcome(
     identity: InspectionCacheIdentity,
-    currentSelectionProof: InstalledEvidenceProof
+    currentSelectionProof: InstalledEvidenceProof,
+    connectNative?: CompilerWorkLimits["connectNative"]
   ): Promise<InspectionOutcome | undefined> {
     const entry = readInspectionCacheCandidate(identity);
 
     return entry !== undefined &&
       (await installedEvidenceProofStillMatches(
         entry.proof,
-        currentSelectionProof
+        currentSelectionProof,
+        connectNative
       ))
       ? entry.outcome
       : undefined;
