@@ -1,5 +1,17 @@
 # typepeek
 
+## 0.7.0
+
+### Minor Changes
+
+- [#82](https://github.com/ueberBrot/typepeek/pull/82) [`f71754f`](https://github.com/ueberBrot/typepeek/commit/f71754f69820b301d8cdcdd7dedfd8416c57351a) - Analyze packages with the stable TSRS 7.1.0 compiler, which implements TypeScript 7.1. Conditional exports such as `types@>=7.1` now select the declarations that TypeScript 7.1 selects.
+
+### Patch Changes
+
+- [#82](https://github.com/ueberBrot/typepeek/pull/82) [`f71754f`](https://github.com/ueberBrot/typepeek/commit/f71754f69820b301d8cdcdd7dedfd8416c57351a) - Reduce the work for inspections that are not cached. Typepeek no longer parses the bundled TypeScript libraries to find their dependencies, uses the imports that the compiler already collected, and validates cached results in the compiler process that is already running. Typepeek also no longer depends on `semver`.
+
+- [#83](https://github.com/ueberBrot/typepeek/pull/83) [`b0f81f8`](https://github.com/ueberBrot/typepeek/commit/b0f81f8b6fa5dd68384f702378a1cc6825f96a4e) - Install the prebuilt binaries from `@ueberbrot/typepeek-<platform>` packages. npm rejects the unscoped name of the Windows package. The `typepeek` package and command keep their names.
+
 ## 0.6.0
 
 ### Minor Changes
