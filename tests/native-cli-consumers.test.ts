@@ -76,6 +76,8 @@ describe
               nodePath.resolve(nativePackage)
             ),
           },
+          // `pnpm exec` would otherwise reinstall and remove the target package below.
+          verifyDepsBeforeRun: false,
         })
       );
     }
@@ -204,11 +206,20 @@ describe
         })
     );
 
-    const npx = await runCommand("npx", ["--no-install", "typepeek", ...args], {
-      cwd: workspace,
-    });
+    // On Windows, npx cannot start the command scripts that pnpm 12.30 creates:
+    // they find their own directory incorrectly when npx quotes the command name.
+    const [runner, runnerArguments] =
+      packageManager.manager === "pnpm"
+        ? (["pnpm", ["exec"]] as const)
+        : (["npx", ["--no-install"]] as const);
 
-    expect(npx.stdout).toBe(expected.stdout);
+    const installed = await runCommand(
+      runner,
+      [...runnerArguments, "typepeek", ...args],
+      { cwd: workspace }
+    );
+
+    expect(installed.stdout).toBe(expected.stdout);
 
     const invalid = await runCommand(
       process.execPath,
