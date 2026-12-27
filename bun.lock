@@ -53,49 +53,49 @@
     },
     "packages/typepeek-darwin-arm64": {
       "name": "@ueberbrot/typepeek-darwin-arm64",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-darwin-x64": {
       "name": "@ueberbrot/typepeek-darwin-x64",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-arm64-gnu": {
       "name": "@ueberbrot/typepeek-linux-arm64-gnu",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-arm64-musl": {
       "name": "@ueberbrot/typepeek-linux-arm64-musl",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-x64-gnu": {
       "name": "@ueberbrot/typepeek-linux-x64-gnu",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-x64-musl": {
       "name": "@ueberbrot/typepeek-linux-x64-musl",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-win32-x64": {
       "name": "@ueberbrot/typepeek-win32-x64",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "tsrs": "7.1.0",
       },
