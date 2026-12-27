@@ -236,23 +236,19 @@ const matchesFocusedPlanQuery = function matchesFocusedPlanQuery(
   inspection: AtomicInspectionResult,
   query: InspectionPlanQuery
 ): boolean {
-  if (
-    !(
-      inspection.intent === EXPORT_INSPECTION ||
-      inspection.intent === "signature-inspection" ||
-      inspection.intent === DECLARATION_INSPECTION
-    )
-  ) {
+  if (!(
+    inspection.intent === EXPORT_INSPECTION ||
+    inspection.intent === "signature-inspection" ||
+    inspection.intent === DECLARATION_INSPECTION
+  )) {
     return false;
   }
 
-  if (
-    !(
-      query.intent === EXPORT_INSPECTION ||
-      query.intent === "signature-inspection" ||
-      query.intent === DECLARATION_INSPECTION
-    )
-  ) {
+  if (!(
+    query.intent === EXPORT_INSPECTION ||
+    query.intent === "signature-inspection" ||
+    query.intent === DECLARATION_INSPECTION
+  )) {
     return false;
   }
 

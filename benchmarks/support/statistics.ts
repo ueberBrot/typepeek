@@ -71,10 +71,11 @@ export const summarizeObservations = function summarizeObservations(
   const standardDeviation = Math.sqrt(variance);
 
   return {
-    coefficientOfVariationPercent: (100 * standardDeviation) / mean,
     count,
-    max: requireDefined(sorted[count - 1]),
     mean,
+    standardDeviation,
+    coefficientOfVariationPercent: (100 * standardDeviation) / mean,
+    max: requireDefined(sorted[count - 1]),
     meanCi95HalfWidth:
       count < 2
         ? null
@@ -82,7 +83,6 @@ export const summarizeObservations = function summarizeObservations(
     median: quantile(sorted, 0.5),
     min: requireDefined(sorted[0]),
     p95: quantile(sorted, 0.95),
-    standardDeviation,
   };
 };
 
@@ -104,10 +104,9 @@ export const shuffled = function shuffled<Value>(
 
   for (let index = result.length - 1; index > 0; index -= 1) {
     const other = Math.floor(random() * (index + 1));
-    [result[index], result[other]] = [
-      requireDefined(result[other]),
-      requireDefined(result[index]),
-    ];
+    const swapped = requireDefined(result[index]);
+    result[index] = requireDefined(result[other]);
+    result[other] = swapped;
   }
 
   return result;

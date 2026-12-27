@@ -78,9 +78,9 @@ const compareMetric = (
 
   return {
     files,
+    typepeek,
     knownPairs: known.length,
     savedPercent: files > 0 ? 100 * (1 - typepeek / files) : null,
-    typepeek,
   };
 };
 

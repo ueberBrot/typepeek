@@ -11,8 +11,11 @@ export const mapAsync = async <Value, Result>(
   project: (value: Awaited<Value>, index: number) => Promise<Result>
 ): Promise<Result[]> =>
   await runAdapterEffect(
-    forEachEffect(values, (value, index) =>
-      Effect.promise(async () => await project(await value, index))
+    forEachEffect(
+      values,
+      (value, index) =>
+        Effect.promise(async () => await project(await value, index)),
+      { concurrency: 1 }
     )
   );
 

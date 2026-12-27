@@ -446,10 +446,10 @@ export const renderInspection = function renderInspection(
   const rendered = inspectionRendering.renderInspectionResult(result, options);
 
   if (Buffer.byteLength(rendered) > MAX_TERMINAL_OUTPUT_BYTES) {
-    throw new InspectionLimitError(
-      "terminal-output",
-      "Inspection exceeded its terminal output limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "terminal-output",
+      message: "Inspection exceeded its terminal output limit.",
+    });
   }
 
   return rendered;

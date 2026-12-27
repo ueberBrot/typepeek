@@ -16,9 +16,9 @@ const assertMissingValueMember = async (exportName: string): Promise<void> => {
   const { outcome: inaccessible } = await Effect.runPromise(
     invokeInspectionCore("member-inspection", {
       exportName,
-      memberPath: [{ name: "C", space: "value" }],
       resolutionContext,
       specifier,
+      memberPath: [{ name: "C", space: "value" }],
     })
   );
 
@@ -208,8 +208,8 @@ describe("member-discovery", () => {
 
         expect(outcome).toMatchObject({
           result: {
-            members: names.map((name) => ({ name })),
             query,
+            members: names.map((name) => ({ name })),
             totalMembers: 4,
           },
           status: "success",
@@ -813,9 +813,9 @@ describe("member-discovery", () => {
     await Array.fromAsync(["namespace", "value"] as const, async (space) => {
       const { outcome } = await Effect.runPromise(
         invokeInspectionCore("member-inspection", {
+          resolutionContext,
           exportName: "BroadBarrel",
           memberPath: [{ name: "Type4096", space }],
-          resolutionContext,
           specifier: `${specifier}/broad-barrel`,
         })
       );
@@ -829,9 +829,9 @@ describe("member-discovery", () => {
 
     const { outcome } = await Effect.runPromise(
       invokeInspectionCore("member-discovery", {
+        resolutionContext,
         exportName: "BroadBarrel",
         query: "absent",
-        resolutionContext,
         specifier: `${specifier}/broad-barrel`,
       })
     );

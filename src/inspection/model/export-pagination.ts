@@ -84,12 +84,10 @@ export const isConsistentExportPage = function isConsistentExportPage(
     ? page.nextCursor
     : undefined;
 
-  if (
-    !(
-      page.cursor === "start" ||
-      (offset < page.totalModuleExports && offset % EXPORT_PAGE_SIZE === 0)
-    )
-  ) {
+  if (!(
+    page.cursor === "start" ||
+    (offset < page.totalModuleExports && offset % EXPORT_PAGE_SIZE === 0)
+  )) {
     return false;
   }
 

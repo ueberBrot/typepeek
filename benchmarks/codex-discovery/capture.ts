@@ -128,7 +128,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
           response.resolve(message.result);
         } else {
           response.reject(
-            new CodexCaptureError({ message: message.error.message })
+            CodexCaptureError.make({ message: message.error.message })
           );
         }
       }
@@ -137,7 +137,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
 
   const onAbort = () => {
     fail(
-      new CodexCaptureError({ message: "Codex exchange interrupted." }),
+      CodexCaptureError.make({ message: "Codex exchange interrupted." }),
       "process"
     );
   };
@@ -189,7 +189,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
             message.method === "rawResponseItem/completed" &&
             JSON.stringify(message.params).includes("<skills_instructions>")
           ) {
-            throw new CodexCaptureError({
+            throw CodexCaptureError.make({
               message:
                 "Host skill instructions leaked into the benchmark thread.",
             });
@@ -204,7 +204,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
               },
               id: message.id,
             });
-            throw new CodexCaptureError({
+            throw CodexCaptureError.make({
               message: `Unexpected server request: ${message.method}`,
             });
           }
@@ -226,7 +226,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
             );
 
             if (completion.threadId !== threadId) {
-              throw new CodexCaptureError({
+              throw CodexCaptureError.make({
                 message: "Received another thread's turn.",
               });
             }
@@ -237,7 +237,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
               finished.resolve(undefined);
             } else {
               fail(
-                new CodexCaptureError({
+                CodexCaptureError.make({
                   message:
                     completion.turn.error?.message ??
                     `Turn ${completion.turn.status}`,
@@ -250,7 +250,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
           fail(
             caughtError instanceof Error
               ? caughtError
-              : new CodexCaptureError({ message: String(caughtError) })
+              : CodexCaptureError.make({ message: String(caughtError) })
           );
         }
       };
@@ -280,7 +280,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
 
             if (turnCompletedMilliseconds === null || pending.size > 0) {
               fail(
-                new CodexCaptureError({
+                CodexCaptureError.make({
                   message: "Codex exited before completing the turn.",
                 }),
                 "process"
@@ -292,7 +292,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
 
       const exchange = Effect.tryPromise({
         catch: (cause) =>
-          new CodexCaptureError({
+          CodexCaptureError.make({
             message: cause instanceof Error ? cause.message : String(cause),
           }),
         try: async (signal) => {
@@ -300,8 +300,10 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
 
           try {
             await runCodexExchange({
-              finished: finished.promise,
               launch,
+              request,
+              send,
+              finished: finished.promise,
               onCleanup: () => {
                 cleaningTerminals = true;
               },
@@ -315,8 +317,6 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
                   milliseconds: performance.now() - started,
                 });
               },
-              request,
-              send,
             });
           } finally {
             Queue.endUnsafe(input);
@@ -344,7 +344,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
           Effect.sync(() => {
             timedOut = true;
             fail(
-              new CodexCaptureError({
+              CodexCaptureError.make({
                 message: "Codex exceeded its process deadline.",
               }),
               "process"
@@ -354,7 +354,7 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
       Effect.catchCause((cause) =>
         Effect.sync(() => {
           fail(
-            new CodexCaptureError({ message: Cause.pretty(cause) }),
+            CodexCaptureError.make({ message: Cause.pretty(cause) }),
             "process"
           );
         })
@@ -365,14 +365,14 @@ export const captureCodex = async function captureCodex(launch: CodexLaunch) {
 
   return {
     answer,
-    error: error ?? (processResult.exitCode === 0 ? null : "Codex failed."),
     events,
-    exitCode: processResult.exitCode,
     failureKind,
-    processSeconds: (performance.now() - started) / 1000,
-    stderr: processResult.stderr,
     timedOut,
     turnCompletedMilliseconds,
+    error: error ?? (processResult.exitCode === 0 ? null : "Codex failed."),
+    exitCode: processResult.exitCode,
+    processSeconds: (performance.now() - started) / 1000,
+    stderr: processResult.stderr,
   };
 };
 
@@ -387,7 +387,7 @@ if (import.meta.main) {
     values.output === undefined ||
     values.output === ""
   ) {
-    throw new CodexCaptureError({
+    throw CodexCaptureError.make({
       message:
         "Usage: capture.ts --launch launch.json --output EMPTY_DIRECTORY",
     });
@@ -402,7 +402,9 @@ if (import.meta.main) {
   const readdirResult = await readdir(values.output);
 
   if (readdirResult.length !== 0) {
-    throw new CodexCaptureError({ message: "Use an empty capture directory." });
+    throw CodexCaptureError.make({
+      message: "Use an empty capture directory.",
+    });
   }
 
   const { events, stderr, ...result } = await captureCodex(launch);

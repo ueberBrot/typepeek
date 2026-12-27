@@ -327,8 +327,8 @@ export const registerBudgetTests = function registerBudgetTests(
     async (_name, specifier, exportName, exceededBudget, message) => {
       const outcome = await inspectExport({
         exportName,
-        resolutionContext: getFixture().resolutionContext,
         specifier,
+        resolutionContext: getFixture().resolutionContext,
       });
 
       expect(outcome).toStrictEqual({

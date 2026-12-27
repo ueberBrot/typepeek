@@ -199,12 +199,12 @@ const materializeInstallation = async function materializeInstallation(
   const lstatResult = await lstat(subjectRoot);
 
   return {
+    resolutionContext,
+    version,
     installSentinel: nodePath.join(subjectRoot, "INSTALL_SCRIPT_EXECUTED"),
     manager: packageManager.manager,
-    resolutionContext,
     subjectIsSymlink: lstatResult.isSymbolicLink(),
     subjectPhysicalPath: await realpath(subjectRoot),
-    version,
   };
 };
 

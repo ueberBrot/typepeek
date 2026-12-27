@@ -1,6 +1,7 @@
 import { existsSync, watch } from "node:fs";
 import {
   appendFile,
+  copyFile,
   mkdir,
   readFile,
   readdir,
@@ -12,6 +13,10 @@ import nodePath from "node:path";
 import { runCommand } from "#typepeek/platform/process-command";
 
 import { MIN_SBX_VERSION } from "../../benchmarks/harness/sbx-version.ts";
+
+/** Linux guests accept `base64 FILE`; the macOS command only reads stdin. */
+const GNU_BASE64 =
+  'base64() { if [ -f "$1" ]; then command base64 < "$1"; else command base64 "$@"; fi; }';
 
 const root = process.env["TYPEPEEK_SBX_FIXTURE_ROOT"];
 
@@ -99,6 +104,9 @@ switch (command) {
     }
 
     if (script.includes("codex exec --experimental-json")) {
+      const login = nodePath.join(root, "guests", name, ".codex", "auth.json");
+      await copyFile(login, nodePath.join(root, "login-during-turn"));
+
       for (const event of [
         { thread_id: "sandbox-thread", type: "thread.started" },
         { type: "turn.started" },
@@ -121,8 +129,12 @@ switch (command) {
       break;
     }
 
-    const result = await runCommand("sh", ["-c", script], {
-      cwd: nodePath.join(root, "guests", name),
+    const home = nodePath.join(root, "guests", name);
+
+    // The guest has its own home, so it can never touch this machine's login.
+    const result = await runCommand("sh", ["-c", `${GNU_BASE64}\n${script}`], {
+      cwd: home,
+      env: { CODEX_HOME: nodePath.join(home, ".codex"), HOME: home },
       reject: false,
       stderr: "inherit",
       stdout: "inherit",

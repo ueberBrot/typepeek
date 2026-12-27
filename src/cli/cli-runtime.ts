@@ -153,14 +153,14 @@ const overviewJsonOptionError = function overviewJsonOptionError(
   }
 
   if (options.subpaths) {
-    return new InvalidInvocationError({
+    return InvalidInvocationError.make({
       message: "--subpaths cannot be combined with --json.",
     });
   }
 
   return options.match === undefined
     ? undefined
-    : new InvalidInvocationError({
+    : InvalidInvocationError.make({
         message: "--match cannot be combined with --json.",
       });
 };
@@ -178,7 +178,7 @@ const resolutionContextForSpecifier = Effect.fnUntraced(
     );
 
     return selection instanceof Error
-      ? new InvalidInvocationError({ message: selection.message })
+      ? InvalidInvocationError.make({ message: selection.message })
       : selection;
   }
 );
@@ -253,12 +253,12 @@ const writeJsonOutcome = Effect.fnUntraced(function* writeJsonOutcome(
 const renderForCommand = function renderForCommand(
   result: InspectionResult,
   options: TerminalRenderingOptions
-): string | InspectionFailureError {
+): Effect.Effect<string, InspectionFailureError> {
   try {
-    return renderInspection(result, options);
+    return Effect.succeed(renderInspection(result, options));
   } catch (error) {
-    if (error instanceof InspectionLimitError) {
-      return new InspectionFailureError({
+    if (Schema.is(InspectionLimitError)(error)) {
+      return InspectionFailureError.make({
         message: `limit-exceeded: ${error.message}`,
       });
     }
@@ -279,17 +279,12 @@ const writeCliOutcome = Effect.fnUntraced(function* writeCliOutcome(
   }
 
   if (outcome.status !== "success") {
-    return yield* new InspectionFailureError({
+    return yield* InspectionFailureError.make({
       message: terminalSafeLine(`${outcome.status}: ${outcome.message}`),
     });
   }
 
-  const rendering = renderForCommand(outcome.result, renderingOptions);
-
-  if (rendering instanceof InspectionFailureError) {
-    return yield* rendering;
-  }
-
+  const rendering = yield* renderForCommand(outcome.result, renderingOptions);
   yield* writeStdout(`${rendering}\n`);
 
   return yield* Effect.void;

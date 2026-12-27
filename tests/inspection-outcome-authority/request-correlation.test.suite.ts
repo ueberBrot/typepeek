@@ -402,8 +402,8 @@ export const registerRequestCorrelationTests =
       expect([
         enforceInspectionPlanOutcome(
           {
-            accessStyle: "import",
             queries,
+            accessStyle: "import",
             resolutionContext: "/repository",
             specifier: "example",
           },
@@ -426,8 +426,8 @@ export const registerRequestCorrelationTests =
         ),
         enforceInspectionPlanOutcome(
           {
-            accessStyle: "import",
             queries,
+            accessStyle: "import",
             resolutionContext: "/repository",
             specifier: "example",
           },
@@ -447,8 +447,8 @@ export const registerRequestCorrelationTests =
         ),
         enforceInspectionPlanOutcome(
           {
-            accessStyle: "import",
             queries,
+            accessStyle: "import",
             resolutionContext: "/repository",
             specifier: "example",
           },

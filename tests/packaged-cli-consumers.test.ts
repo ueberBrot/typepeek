@@ -144,13 +144,13 @@ describe("packaged-cli-consumers", () => {
         )
       ).toStrictEqual(
         PACKAGE_MANAGER_PINS.map(({ manager, version }) => ({
+          manager,
+          version,
           executableKind:
             process.platform === "win32" || manager === "pnpm"
               ? "shim"
               : "link",
-          manager,
           typepeekTarballPath: matrix.typepeekTarballPath,
-          version,
         }))
       );
     });

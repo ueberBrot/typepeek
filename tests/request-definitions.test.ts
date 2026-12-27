@@ -104,8 +104,8 @@ describe("request-definitions", () => {
     ).toStrictEqual({
       accepted: true,
       request: {
-        accessStyle: "import",
         queries,
+        accessStyle: "import",
         resolutionContext: "/repository",
         specifier: "example",
       },

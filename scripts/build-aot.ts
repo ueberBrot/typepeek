@@ -34,6 +34,34 @@ class AotBuildError extends taggedError<
   message: Schema.String,
 }) {}
 
+/** Locates the Bun release pinned for native builds on this host. */
+const pinnedCompiler = Effect.gen(function* pinnedCompiler() {
+  const path = yield* Path.Path;
+  const packageName = yield* hostNativePackage;
+
+  if (packageName === undefined) {
+    return yield* AotBuildError.make({
+      message: "No AOT compiler is available for this host.",
+    });
+  }
+
+  const ovenTarget = packageName
+    .slice("typepeek-".length)
+    .replace("win32", "windows")
+    .replace("arm64", "aarch64")
+    .replace("-gnu", "");
+
+  const compilerManifest = createRequire(
+    new URL("../tooling/aot-compiler/package.json", import.meta.url)
+  ).resolve(`@oven/bun-${ovenTarget}/package.json`);
+
+  return path.join(
+    path.dirname(compilerManifest),
+    "bin",
+    process.platform === "win32" ? "bun.exe" : "bun"
+  );
+});
+
 const buildPackage = Effect.fnUntraced(function* buildPackage(values: {
   readonly compiler: Option.Option<string>;
   readonly mode: "aot" | "jit";
@@ -44,41 +72,22 @@ const buildPackage = Effect.fnUntraced(function* buildPackage(values: {
 
   const output = path.resolve(values.output);
 
-  let { compiler } = values;
+  const compiler = yield* Option.match(values.compiler, {
+    onNone: () => pinnedCompiler,
+    onSome: Effect.succeed,
+  });
 
-  if (Option.isNone(compiler) && !Bun.revision.startsWith("271b65ec6")) {
-    const packageName = yield* hostNativePackage;
+  const selectedExecutable = yield* fs.realPath(compiler);
+  const runningExecutable = yield* fs.realPath(process.execPath);
 
-    if (packageName === undefined) {
-      return yield* new AotBuildError({
-        message: "No AOT compiler is available for this host.",
-      });
-    }
-
-    const ovenTarget = packageName
-      .slice("typepeek-".length)
-      .replace("win32", "windows")
-      .replace("arm64", "aarch64")
-      .replace("-gnu", "");
-
-    const compilerManifest = createRequire(
-      new URL("../tooling/aot-compiler/package.json", import.meta.url)
-    ).resolve(`@oven/bun-${ovenTarget}/package.json`);
-
-    compiler = Option.some(
-      path.join(
-        path.dirname(compilerManifest),
-        "bin",
-        process.platform === "win32" ? "bun.exe" : "bun"
-      )
-    );
-  }
-
-  if (Option.isSome(compiler)) {
+  // Comparing executables keeps the child from starting another compiler.
+  if (selectedExecutable !== runningExecutable) {
     const entry = yield* path.fromFileUrl(new URL(import.meta.url));
 
-    const result = yield* runCommandEffect(compiler.value, [
+    const result = yield* runCommandEffect(selectedExecutable, [
       entry,
+      "--compiler",
+      selectedExecutable,
       "--mode",
       values.mode,
       "--output",
@@ -94,7 +103,7 @@ const buildPackage = Effect.fnUntraced(function* buildPackage(values: {
   const help = yield* runCommandEffect(process.execPath, ["build", "--help"]);
 
   if (values.mode === "aot" && !/--aot\s/u.test(help.stdout)) {
-    return yield* new AotBuildError({
+    return yield* AotBuildError.make({
       message: "The running Bun compiler does not support AOT compilation.",
     });
   }
@@ -110,11 +119,13 @@ const buildPackage = Effect.fnUntraced(function* buildPackage(values: {
 
   const standardGlobals = yield* readStandardGlobalCatalogEffect();
 
+  const nativeManifest = yield* fs.readFileString(
+    path.join(COMPILER_LIBRARY_DIRECTORY, PACKAGE_MANIFEST_FILE)
+  );
+
   const nativePackage = decodeJson(
     Schema.Struct({ name: Schema.String }),
-    yield* fs.readFileString(
-      path.join(COMPILER_LIBRARY_DIRECTORY, PACKAGE_MANIFEST_FILE)
-    )
+    nativeManifest
   );
 
   const define = {
@@ -157,7 +168,7 @@ const buildPackage = Effect.fnUntraced(function* buildPackage(values: {
 
         const result = yield* Effect.tryPromise({
           catch: (cause) =>
-            new AotBuildError({
+            AotBuildError.make({
               message: cause instanceof Error ? cause.message : String(cause),
             }),
           try: async () =>
@@ -170,7 +181,7 @@ const buildPackage = Effect.fnUntraced(function* buildPackage(values: {
         });
 
         if (!result.success) {
-          return yield* new AotBuildError({
+          return yield* AotBuildError.make({
             message: result.logs.map((log) => log.message).join("\n"),
           });
         }
@@ -178,18 +189,18 @@ const buildPackage = Effect.fnUntraced(function* buildPackage(values: {
         yield* forEachEffect(
           result.logs,
           (log) => writeStderr(`${log.message}\n`),
-          { discard: true }
+          { concurrency: 1, discard: true }
         );
 
         return yield* Effect.void;
       }),
-    { discard: true }
+    { concurrency: 1, discard: true }
   );
 
   const packageName = yield* hostNativePackage;
 
   if (packageName === undefined) {
-    return yield* new AotBuildError({
+    return yield* AotBuildError.make({
       message: "This host has no supported TSRS native distribution.",
     });
   }

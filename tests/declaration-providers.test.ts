@@ -241,7 +241,7 @@ describe("declaration-providers", () => {
 
       expect(outcome).toMatchObject({
         result: {
-          declarationProvider: { name: "@types/node", version: "24.19.2" },
+          declarationProvider: { name: "@types/node", version: "24.19.5" },
           moduleExports: match.arrayContaining([{ name: "readFile" }]),
           specifier: "node:fs",
         },
@@ -264,7 +264,7 @@ describe("declaration-providers", () => {
 
       expect(outcome).toMatchObject({
         result: {
-          declarationProvider: { name: "@types/node", version: "24.19.2" },
+          declarationProvider: { name: "@types/node", version: "24.19.5" },
           moduleExport: { name: "readFile" },
         },
         status: "success",

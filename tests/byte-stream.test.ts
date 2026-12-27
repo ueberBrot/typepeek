@@ -127,7 +127,7 @@ describe("bounded byte streams", () => {
   });
 
   it("preserves an upstream failure instead of returning partial bytes", async () => {
-    const failure = new ByteStreamLimitError({ limit: 42 });
+    const failure = ByteStreamLimitError.make({ limit: 42 });
 
     const input = Stream.make(encoder.encode("partial")).pipe(
       Stream.concat(Stream.fail(failure))

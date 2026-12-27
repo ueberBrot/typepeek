@@ -52,7 +52,7 @@ import type {
   DeclarationSpace,
 } from "#typepeek/inspection/model/protocol";
 import { filterAsync, someAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 const hasFunctionBody = function hasFunctionBody(
   declaration: Declaration
@@ -79,7 +79,7 @@ const sameComputedPropertyType = async function sameComputedPropertyType(
     throw new Error("The native compiler returned an incomplete type batch.");
   }
 
-  if (bitwiseAnd(leftType.flags, TypeFlags.UniqueESSymbol) !== 0) {
+  if (hasBits(leftType.flags, TypeFlags.UniqueESSymbol)) {
     return (
       leftType === rightType ||
       (await leftType.getSymbol()) === (await rightType.getSymbol())
@@ -118,12 +118,14 @@ const sameMethodOverloadGroup = async function sameMethodOverloadGroup(
     return true;
   }
 
-  return isComputedPropertyName(left.name) && isComputedPropertyName(right.name)
-    ? (await sameComputedPropertyType(
-        checker,
-        left.name.expression,
-        right.name.expression
-      )) || undefined
+  return isComputedPropertyName(left.name) &&
+    isComputedPropertyName(right.name) &&
+    (await sameComputedPropertyType(
+      checker,
+      left.name.expression,
+      right.name.expression
+    ))
+    ? true
     : undefined;
 };
 
@@ -256,14 +258,12 @@ export const publicDeclarations = async function publicDeclarations<
 const hasPrivateIdentifier = function hasPrivateIdentifier(
   node: Node
 ): boolean {
-  if (
-    !(
-      isPropertyDeclaration(node) ||
-      isMethodDeclaration(node) ||
-      isGetAccessorDeclaration(node) ||
-      isSetAccessorDeclaration(node)
-    )
-  ) {
+  if (!(
+    isPropertyDeclaration(node) ||
+    isMethodDeclaration(node) ||
+    isGetAccessorDeclaration(node) ||
+    isSetAccessorDeclaration(node)
+  )) {
     return false;
   }
 
@@ -470,14 +470,12 @@ const isProjectionInitializer = function isProjectionInitializer(
   parent: Node,
   child: Node
 ): boolean {
-  if (
-    !(
-      isVariableDeclaration(parent) ||
-      isPropertyDeclaration(parent) ||
-      isParameterDeclaration(parent) ||
-      isBindingElement(parent)
-    )
-  ) {
+  if (!(
+    isVariableDeclaration(parent) ||
+    isPropertyDeclaration(parent) ||
+    isParameterDeclaration(parent) ||
+    isBindingElement(parent)
+  )) {
     return false;
   }
 

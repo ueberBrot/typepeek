@@ -26,7 +26,7 @@ Setup and cleanup are excluded; overlapping tool calls count once. Outside-tool 
 
 ## Run
 
-Install the locked dependencies and configure Docker login, Codex OAuth, and network policy. `vp run sandbox --help` lists requirements. Live trials consume model usage.
+Install the locked dependencies and sign in with `sbx login` and `codex login`, and configure the Docker network policy. Live sandbox runs copy your Codex login into the sandbox, then remove the copy and the sandbox. `vp run sandbox --help` lists requirements. Live trials consume model usage.
 
 ```bash
 vp run benchmark --dry-run

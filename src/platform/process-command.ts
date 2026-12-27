@@ -82,7 +82,7 @@ export const runCommandEffect = Effect.fnUntraced(function* runCommandEffect(
       };
 
       if (result.failed && options.reject !== false) {
-        return yield* new CommandExecutionError({
+        return yield* CommandExecutionError.make({
           message: `${executable} exited with status ${result.exitCode ?? "signal"}: ${result.stderr}`,
         });
       }
@@ -104,7 +104,7 @@ export const runCommandEffect = Effect.fnUntraced(function* runCommandEffect(
               timedOut: true,
             })
           : Effect.fail(
-              new CommandExecutionError({
+              CommandExecutionError.make({
                 message: `${executable} exceeded its process deadline.`,
               })
             ),

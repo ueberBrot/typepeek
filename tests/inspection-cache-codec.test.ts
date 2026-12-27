@@ -215,8 +215,8 @@ describe("inspection-cache-codec", () => {
     expect([
       readInspectionCacheHitNotice({ key, kind: "inspection-cache-hit" }),
       readInspectionCacheHitNotice({
-        extra: true,
         key,
+        extra: true,
         kind: "inspection-cache-hit",
       }) === undefined,
     ]).toStrictEqual([
@@ -578,8 +578,8 @@ describe("inspection-cache-codec", () => {
         directories: [],
         fileChecks: [],
         files: paths.map((path) => ({
-          kind: "declaration",
           path,
+          kind: "declaration",
           sha256: "a".repeat(64),
         })),
         resolutions: [],

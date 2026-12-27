@@ -101,10 +101,10 @@ const reserveInferredTypeSyntaxTraversal =
       depth > MAX_INFERRED_TYPE_TRAVERSAL_DEPTH ||
       traversal.nodeCount > MAX_INFERRED_TYPE_TRAVERSAL_NODES
     ) {
-      throw new InspectionLimitError(
-        "inferred-type-traversal",
-        "Inspection exceeded its inferred type traversal limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "inferred-type-traversal",
+        message: "Inspection exceeded its inferred type traversal limit.",
+      });
     }
   };
 
@@ -117,9 +117,10 @@ const standaloneProjectionContext = async function standaloneProjectionContext(
   );
 
   if (moduleSymbol === undefined) {
-    throw new UnsupportedInspectionError(
-      "A public declaration could not be related to its Inspectable Module."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        "A public declaration could not be related to its Inspectable Module.",
+    });
   }
 
   const traversal = { nodeCount: 0 };
@@ -244,9 +245,10 @@ const assertRepresentableAsyncDeclaration =
       !declaration.getSourceFile().isDeclarationFile &&
       hasModifier(declaration, SyntaxKind.AsyncKeyword)
     ) {
-      throw new UnsupportedInspectionError(
-        "An inferred async Public Interface cannot be represented statically."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "An inferred async Public Interface cannot be represented statically.",
+      });
     }
   };
 
@@ -537,9 +539,9 @@ const preserveSyntaxKind = function preserveSyntaxKind<
   ProjectedNode extends Node,
 >(original: ProjectedNode, projected: Node): ProjectedNode {
   if (projected.kind !== original.kind) {
-    throw new UnsupportedInspectionError(
-      "Declaration projection changed the syntax kind."
-    );
+    throw UnsupportedInspectionError.make({
+      message: "Declaration projection changed the syntax kind.",
+    });
   }
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- SAFETY: These compiler factory updates preserve syntax kind and names; only implementation bodies, modifiers, and types change.
@@ -559,9 +561,10 @@ const declarationProjection = {
       isExportAssignment(declaration) &&
       !declaration.getSourceFile().isDeclarationFile
     ) {
-      throw new UnsupportedInspectionError(
-        "A source-backed default expression cannot be represented without implementation."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "A source-backed default expression cannot be represented without implementation.",
+      });
     }
 
     if (isFunctionDeclaration(declaration)) {

@@ -256,8 +256,8 @@ const snapshotCacheIpcValue = function snapshotCacheIpcValue(
   maximumSerializedBytes: number
 ): unknown {
   return snapshotBoundedDataPropertyGraph(value, {
-    maximumObjects: MAX_CACHE_IPC_GRAPH_OBJECTS,
     maximumSerializedBytes,
+    maximumObjects: MAX_CACHE_IPC_GRAPH_OBJECTS,
     maximumStringBytes: MAX_CACHE_PATH_BYTES,
     maximumValues: MAX_CACHE_IPC_GRAPH_VALUES,
   });

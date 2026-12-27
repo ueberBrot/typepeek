@@ -24,7 +24,7 @@ import type { NodeProviderProgram } from "#typepeek/inspection/projection/declar
 import { InstalledDeclarationGraph } from "#typepeek/inspection/projection/installed-declaration-graph";
 import { selectNodeDeclarationProgram } from "#typepeek/inspection/projection/node-declaration-authority";
 import { someAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 const FOCUSED_EXPORT = "focused-export";
 const COMPLETE_MODULE = "complete-module";
@@ -249,7 +249,7 @@ const inheritedConstructorNeedsStandardLibrary =
             return true;
           }
 
-          const target = bitwiseAnd(symbol.flags, SymbolFlags.Alias)
+          const target = hasBits(symbol.flags, SymbolFlags.Alias)
             ? await aliasedSymbol(checker, symbol)
             : symbol;
 
@@ -284,7 +284,7 @@ const selectedExportNeedsStandardLibrary =
       return false;
     }
 
-    const symbol = bitwiseAnd(exportedSymbol.flags, SymbolFlags.Alias)
+    const symbol = hasBits(exportedSymbol.flags, SymbolFlags.Alias)
       ? await aliasedSymbol(checker, exportedSymbol)
       : exportedSymbol;
 
@@ -313,9 +313,10 @@ const inspectModuleEvidence = async function inspectModuleEvidence(
   const sourceFile = await program.getSourceFile(declarationPath);
 
   if (sourceFile === undefined) {
-    throw new UnsupportedInspectionError(
-      "The declaration entrypoint does not describe an Inspectable Module."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        "The declaration entrypoint does not describe an Inspectable Module.",
+    });
   }
 
   const { checker } = program.getProject();
@@ -328,9 +329,10 @@ const inspectModuleEvidence = async function inspectModuleEvidence(
   );
 
   if (moduleSymbol === undefined) {
-    throw new UnsupportedInspectionError(
-      "The declaration entrypoint does not describe an Inspectable Module."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        "The declaration entrypoint does not describe an Inspectable Module.",
+    });
   }
 
   await graph.assertAmbientModuleResolved(program, checker, moduleSymbol);
@@ -348,9 +350,10 @@ const inspectPlatformModuleEvidence =
     const sourceFile = await program.getSourceFile(declarationPath);
 
     if (sourceFile === undefined) {
-      throw new UnsupportedInspectionError(
-        "The visible Declaration Provider has no readable module declarations."
-      );
+      throw UnsupportedInspectionError.make({
+        message:
+          "The visible Declaration Provider has no readable module declarations.",
+      });
     }
 
     const { checker } = program.getProject();
@@ -363,9 +366,9 @@ const inspectPlatformModuleEvidence =
     );
 
     if (moduleSymbol === undefined) {
-      throw new UnsupportedInspectionError(
-        `Node Platform Module "${specifier}" is not declared by the visible @types/node provider.`
-      );
+      throw UnsupportedInspectionError.make({
+        message: `Node Platform Module "${specifier}" is not declared by the visible @types/node provider.`,
+      });
     }
 
     await graph.assertAmbientModuleResolved(program, checker, moduleSymbol);

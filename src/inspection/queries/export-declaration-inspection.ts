@@ -44,7 +44,7 @@ import {
 import { shouldExpandSupportingDeclaration } from "#typepeek/inspection/projection/supporting-type-policy";
 import { resolveFocusedExportTarget } from "#typepeek/inspection/queries/focused-export";
 import { mapAsync, filterAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 const TYPE_QUERY = "type-query";
 const MAX_DECLARATION_BYTES = 64 * 1024;
@@ -68,9 +68,10 @@ const inspectedDeclarationKind = function inspectedDeclarationKind(
   const kind = kindOverride ?? declarationKind(declaration);
 
   if (kind === undefined) {
-    throw new UnsupportedInspectionError(
-      "The selected Module Export contains an unsupported declaration kind."
-    );
+    throw UnsupportedInspectionError.make({
+      message:
+        "The selected Module Export contains an unsupported declaration kind.",
+    });
   }
 
   return kind;
@@ -81,17 +82,17 @@ const assertSupportingTypeBudget = function assertSupportingTypeBudget(
   supportingTypeCount: number
 ): void {
   if (depth > MAX_SUPPORTING_TYPE_DEPTH) {
-    throw new InspectionLimitError(
-      "supporting-type-depth",
-      "Inspection exceeded its Supporting Type depth limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "supporting-type-depth",
+      message: "Inspection exceeded its Supporting Type depth limit.",
+    });
   }
 
   if (supportingTypeCount >= MAX_SUPPORTING_TYPES) {
-    throw new InspectionLimitError(
-      "supporting-types",
-      "Inspection exceeded its Supporting Type limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "supporting-types",
+      message: "Inspection exceeded its Supporting Type limit.",
+    });
   }
 };
 
@@ -147,10 +148,10 @@ export const createExportDeclarationInspection =
         depth > MAX_SUPPORTING_TRAVERSAL_DEPTH ||
         traversal.astNodeCount > MAX_SUPPORTING_TRAVERSAL_NODES
       ) {
-        throw new InspectionLimitError(
-          "supporting-type-traversal",
-          "Inspection exceeded its Supporting Type traversal limit."
-        );
+        throw InspectionLimitError.make({
+          exceededBudget: "supporting-type-traversal",
+          message: "Inspection exceeded its Supporting Type traversal limit.",
+        });
       }
     };
 
@@ -163,10 +164,10 @@ export const createExportDeclarationInspection =
         depth > MAX_SUPPORTING_TRAVERSAL_DEPTH ||
         traversal.inferredTypeCount > MAX_INFERRED_TYPE_NODES
       ) {
-        throw new InspectionLimitError(
-          "supporting-type-traversal",
-          "Inspection exceeded its Supporting Type traversal limit."
-        );
+        throw InspectionLimitError.make({
+          exceededBudget: "supporting-type-traversal",
+          message: "Inspection exceeded its Supporting Type traversal limit.",
+        });
       }
     };
 
@@ -210,10 +211,10 @@ export const createExportDeclarationInspection =
       );
 
       if (Buffer.byteLength(text) > MAX_DECLARATION_BYTES) {
-        throw new InspectionLimitError(
-          "declaration-output",
-          "Inspection exceeded its declaration output limit."
-        );
+        throw InspectionLimitError.make({
+          exceededBudget: "declaration-output",
+          message: "Inspection exceeded its declaration output limit.",
+        });
       }
 
       const kind = inspectedDeclarationKind(declaration, kindOverride);
@@ -221,12 +222,12 @@ export const createExportDeclarationInspection =
 
       const inspectedDeclaration: InspectedDeclaration = {
         kind,
+        text,
         provenance: {
           ...provenance,
           column: start.character + 1,
           line: start.line + 1,
         },
-        text,
       };
 
       return construction.declaration(inspectedDeclaration);
@@ -338,7 +339,7 @@ export const createExportDeclarationInspection =
           if (symbol !== undefined) {
             await supportingTraversal.inspectSymbol(
               symbol,
-              bitwiseAnd(symbol.flags, SymbolFlags.Namespace)
+              hasBits(symbol.flags, SymbolFlags.Namespace)
                 ? TYPE_QUERY
                 : "type",
               depth

@@ -240,9 +240,9 @@ export const registerDocumentationSearchTests =
           intent: "export-search",
           protocolVersion: "1",
           request: {
+            scope,
             query: "widget",
             resolutionContext: getFixture().resolutionContext,
-            scope,
             specifier: "@typepeek-fixture/focused",
           },
         });

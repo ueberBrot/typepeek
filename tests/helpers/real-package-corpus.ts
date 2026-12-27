@@ -44,7 +44,7 @@ import {
   valueDeclarationOf,
   signatureText,
 } from "#typepeek/inspection/compiler/compiler-session";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 import {
   decodeJson,
   isJsonObject,
@@ -196,7 +196,7 @@ const probeExportSymbol = async function probeExportSymbol(
     return undefined;
   }
 
-  if (bitwiseAnd(exportedSymbol.flags, SymbolFlags.Alias)) {
+  if (hasBits(exportedSymbol.flags, SymbolFlags.Alias)) {
     return await checker.getAliasedSymbol(exportedSymbol);
   }
 
@@ -224,7 +224,7 @@ const probeSignatureEvidence = async function probeSignatureEvidence(
     return undefined;
   }
 
-  const type = bitwiseAnd(symbol.flags, SymbolFlags.Value)
+  const type = hasBits(symbol.flags, SymbolFlags.Value)
     ? await checker.getTypeOfSymbolAtLocation(symbol, declaration)
     : await checker.getDeclaredTypeOfSymbol(symbol);
 
@@ -433,6 +433,9 @@ export const materializeRealPackageCorpus =
     let probeIndex = 0;
 
     return {
+      legacyWorkspaceContext,
+      packageNames,
+      resolutionContext,
       cleanup: async () => {
         await rm(fixtureRoot, { force: true, recursive: true });
       },
@@ -501,12 +504,9 @@ export const materializeRealPackageCorpus =
                 ),
         };
       },
-      legacyWorkspaceContext,
       lockedPackageIdentity: async (packageName, context = "root") =>
         await lockedPackageIdentity(packageName, context),
       packageIdentity: async (packageName, context = resolutionContext) =>
         await visiblePackageIdentity(context, packageName),
-      packageNames,
-      resolutionContext,
     };
   };

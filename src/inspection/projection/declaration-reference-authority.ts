@@ -47,7 +47,7 @@ import { publicDeclarations } from "#typepeek/inspection/projection/public-decla
 import { isWellKnownSymbolMemberName } from "#typepeek/inspection/projection/well-known-symbol";
 import { builtinModules } from "#typepeek/platform/node-module";
 import { everyAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 const NODE_PLATFORM_SPECIFIERS = new Set([
   ...builtinModules,
@@ -249,7 +249,7 @@ const resolvedSymbolDeclarations = async function resolvedSymbolDeclarations(
     return [];
   }
 
-  const resolved = bitwiseAnd(symbol.flags, SymbolFlags.Alias)
+  const resolved = hasBits(symbol.flags, SymbolFlags.Alias)
     ? await aliasedSymbol(checker, symbol)
     : symbol;
 
@@ -354,7 +354,7 @@ const standardGlobals = async function standardGlobals(
   standardGlobalNames = new Map(
     catalog.entries.map(([name, spaces]) => [
       name,
-      { type: bitwiseAnd(spaces, 1) !== 0, value: bitwiseAnd(spaces, 2) !== 0 },
+      { type: hasBits(spaces, 1), value: hasBits(spaces, 2) },
     ])
   );
 
@@ -486,29 +486,27 @@ const isRepresentableComputedName = async function isRepresentableComputedName(
 
   const { flags } = await checker.getTypeAtLocation(expression);
 
-  if (
-    bitwiseAnd(flags, TypeFlags.UniqueESSymbol) ||
-    bitwiseAnd(flags, TypeFlags.StringLiteral) ||
-    bitwiseAnd(flags, TypeFlags.NumberLiteral)
-  ) {
-    return true;
-  }
-
-  return false;
+  return (
+    hasBits(flags, TypeFlags.UniqueESSymbol) ||
+    hasBits(flags, TypeFlags.StringLiteral) ||
+    hasBits(flags, TypeFlags.NumberLiteral)
+  );
 };
 
 const unrepresentableComputedName =
   function unrepresentableComputedName(): UnsupportedInspectionError {
-    return new UnsupportedInspectionError(
-      "A computed Public Interface name cannot be represented statically."
-    );
+    return UnsupportedInspectionError.make({
+      message:
+        "A computed Public Interface name cannot be represented statically.",
+    });
   };
 
 const unresolvedGlobalReference =
   function unresolvedGlobalReference(): UnsupportedInspectionError {
-    return new UnsupportedInspectionError(
-      "A declaration contains an unresolved global reference without an authoritative visible Declaration Provider."
-    );
+    return UnsupportedInspectionError.make({
+      message:
+        "A declaration contains an unresolved global reference without an authoritative visible Declaration Provider.",
+    });
   };
 
 const providerDefinesCandidates = async function providerDefinesCandidates(

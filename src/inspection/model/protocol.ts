@@ -359,12 +359,10 @@ const exportSearchSchema = inspectionResultWithIdentity({
     (value) =>
       value.matches.length <= value.totalModuleExports &&
       value.matches.every((match, index) => {
-        if (
-          !(
-            index === 0 ||
-            requireDefined(value.matches[index - 1]).name < match.name
-          )
-        ) {
+        if (!(
+          index === 0 ||
+          requireDefined(value.matches[index - 1]).name < match.name
+        )) {
           return false;
         }
 

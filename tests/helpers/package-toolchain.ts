@@ -8,9 +8,9 @@ const IGNORE_SCRIPTS = "--ignore-scripts";
 const NO_AUDIT = "--no-audit";
 
 export const PACKAGE_MANAGER_PINS = [
-  { command: "npm", manager: "npm", version: "11.19.1" },
-  { command: "pnpm", manager: "pnpm", version: "12.16.1" },
-  { command: "bun", manager: "bun", version: "1.4.4" },
+  { command: "npm", manager: "npm", version: "11.21.3" },
+  { command: "pnpm", manager: "pnpm", version: "12.30.1" },
+  { command: "bun", manager: "bun", version: "1.5.0" },
 ] as const;
 
 export type PackageManagerPin = (typeof PACKAGE_MANAGER_PINS)[number];

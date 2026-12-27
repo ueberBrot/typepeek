@@ -116,8 +116,8 @@ const inspectionResultWith = function inspectionResultWith<
 
   return {
     planSchema,
-    resultSchema: Schema.Union([signatureInspectionSchema, planSchema]),
     signatureInspectionSchema,
+    resultSchema: Schema.Union([signatureInspectionSchema, planSchema]),
   } as const;
 };
 
@@ -152,9 +152,9 @@ const requestEnvelopeWithoutProjection =
     RequestSchema extends Schema.Constraint,
   >(intent: Intent, request: RequestSchema) {
     return Schema.Struct({
+      request,
       intent: Schema.Literal(intent),
       protocolVersion: protocolVersionSchema,
-      request,
       response: omittedFieldSchema,
     });
   };
@@ -164,9 +164,9 @@ const requestEnvelopeWithProjection = function requestEnvelopeWithProjection<
   RequestSchema extends Schema.Constraint,
 >(intent: Intent, request: RequestSchema) {
   return Schema.Struct({
+    request,
     intent: Schema.Literal(intent),
     protocolVersion: protocolVersionSchema,
-    request,
     response: Schema.optionalKey(inspectionProtocolResponseOptionsSchema),
   });
 };
@@ -403,8 +403,8 @@ const projectedSearchRecoveryResponseSchema =
     ProjectionSchema extends Schema.Constraint,
   >(projection: ProjectionSchema) {
     return Schema.Struct({
-      outcome: exportNotFoundOutcomeSchema,
       projection,
+      outcome: exportNotFoundOutcomeSchema,
       protocolVersion: protocolVersionSchema,
       recovery: searchRecoverySchema,
     });

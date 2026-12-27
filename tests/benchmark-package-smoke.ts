@@ -3,6 +3,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import nodePath from "node:path";
 
+import { Console, Effect } from "effect";
+
 import { runCommand } from "#typepeek/platform/process-command";
 
 import { inspectWithCompiler } from "../benchmarks/support/compiler.ts";
@@ -68,6 +70,8 @@ try {
   await rm(cache, { force: true, recursive: true });
 }
 
-console.log(
-  "Packaged benchmark correctness passed: all ten workloads match the independent oracle with cache bypassed and enabled."
+Effect.runSync(
+  Console.log(
+    "Packaged benchmark correctness passed: all ten workloads match the independent oracle with cache bypassed and enabled."
+  )
 );

@@ -47,5 +47,5 @@ export const harnessCommand = (
 
 export const HARNESS_SETUP = [
   "sh benchmarks/harness/node-runtime.sh 2>&1",
-  'export PATH="$HOME/.local/typepeek-node/bin:$PATH"; npx --yes --package=bun@1.4.4 bun install --frozen-lockfile',
+  'export PATH="$HOME/.local/typepeek-node/bin:$PATH"; npx --yes --package=bun@1.5.0 bun install --frozen-lockfile',
 ];

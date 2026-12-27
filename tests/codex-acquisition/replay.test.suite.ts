@@ -71,9 +71,9 @@ export const registerAcquisitionReplayTests =
       "recognizes evidence inside Codex command-result JSON wrappers: %s",
       async (output) => {
         const wrapped = `Script completed\nOutput:\n${JSON.stringify({
+          output,
           chunk_id: "test",
           exit_code: 0,
-          output,
           wall_time_seconds: 0.01,
         })}`;
 

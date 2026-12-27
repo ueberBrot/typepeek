@@ -31,7 +31,7 @@ import {
   signatureText,
 } from "#typepeek/inspection/compiler/compiler-session";
 import { forEachChildAsync } from "#typepeek/inspection/compiler/compiler-traversal";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 import { signatureFact } from "./signature.ts";
 import type { DiscoveryWorkload } from "./workloads.ts";
@@ -63,7 +63,7 @@ const publicSignatures = async function publicSignatures(
     throw new Error(`No public export ${name}.`);
   }
 
-  const symbol = bitwiseAnd(exported.flags, SymbolFlags.Alias)
+  const symbol = hasBits(exported.flags, SymbolFlags.Alias)
     ? await checker.getAliasedSymbol(exported)
     : exported;
 
@@ -277,13 +277,13 @@ export const inspectWithCompiler = async function inspectWithCompiler(
   const sourceFileNames = await program.getSourceFileNames();
 
   return {
-    compilerVersion: COMPILER_VERSION,
     declarations,
+    facts,
+    compilerVersion: COMPILER_VERSION,
     exportDeclarations:
       workload.kind === "search"
         ? await exportIndex(checker, moduleSymbol)
         : [],
-    facts,
     files: sourceFileNames.filter((path) => path !== probePath).toSorted(),
   };
 };

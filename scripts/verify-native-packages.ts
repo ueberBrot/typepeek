@@ -14,21 +14,24 @@ runMain(
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
 
+    const rootManifest = yield* fs.readFileString("package.json");
+
     const root = decodeJson(
       Schema.Struct({
         optionalDependencies: Schema.Record(Schema.String, Schema.String),
         version: Schema.String,
       }),
-      yield* fs.readFileString("package.json")
+      rootManifest
     );
 
     for (const name of Object.keys(root.optionalDependencies)) {
       const directory = path.join("packages", name);
 
-      const manifest = decodeJson(
-        manifestSchema,
-        yield* fs.readFileString(path.join(directory, "package.json"))
+      const manifestText = yield* fs.readFileString(
+        path.join(directory, "package.json")
       );
+
+      const manifest = decodeJson(manifestSchema, manifestText);
 
       if (manifest.name !== name || manifest.version !== root.version) {
         return yield* Effect.die(

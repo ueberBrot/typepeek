@@ -170,8 +170,8 @@ describe("Effect command execution", () => {
         const resolved = await Effect.runPromise(
           processExecutable("npm", ["--version"], {
             cwd,
-            env: { Path: childPath, TYPEPEEK_COMMAND_SENTINEL: "child" },
             extendEnv,
+            env: { Path: childPath, TYPEPEEK_COMMAND_SENTINEL: "child" },
           }).pipe(Effect.provide(processLayer))
         );
 

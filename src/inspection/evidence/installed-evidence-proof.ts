@@ -1,6 +1,9 @@
 import { cachedCompilerLookup } from "#typepeek/inspection/compiler/compiler-cache";
 import { createCompilerSessionOwner } from "#typepeek/inspection/compiler/compiler-session-owner";
-import type { CompilerWorkSession } from "#typepeek/inspection/compiler/compiler-work-session";
+import type {
+  CompilerWorkLimits,
+  CompilerWorkSession,
+} from "#typepeek/inspection/compiler/compiler-work-session";
 import { createCompilerWorkSession } from "#typepeek/inspection/compiler/compiler-work-session";
 import {
   canonicalEvidenceCandidatePath,
@@ -322,13 +325,17 @@ const resolutionProbesStillMatch = async function resolutionProbesStillMatch(
 export const installedEvidenceProofStillMatches =
   async function installedEvidenceProofStillMatches(
     cached: InstalledEvidenceProof,
-    current: InstalledEvidenceProof
+    current: InstalledEvidenceProof,
+    connectNative?: CompilerWorkLimits["connectNative"]
   ): Promise<boolean> {
     const owner = createCompilerSessionOwner();
 
     try {
       try {
-        const session = createCompilerWorkSession({ owner });
+        const session = createCompilerWorkSession({
+          owner,
+          ...(connectNative !== undefined && { connectNative }),
+        });
 
         if (
           !currentManifestsMatch(cached, current) ||

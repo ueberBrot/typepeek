@@ -1,4 +1,4 @@
-import { Cause, Effect, Option } from "effect";
+import { Cause, Effect, Option, Schema } from "effect";
 
 import { parsePackageNameSegments } from "#typepeek/inspection/evidence/installed-package-boundary";
 import { isBuiltin } from "#typepeek/platform/node-module";
@@ -94,7 +94,7 @@ const selectBoundedRepositoryWorkspace = (
     workspaceFlag
   ).pipe(
     Effect.catchCauseIf(
-      (cause) => Cause.squash(cause) instanceof WorkspaceDiscoveryLimitError,
+      (cause) => Schema.is(WorkspaceDiscoveryLimitError)(Cause.squash(cause)),
       () =>
         Effect.succeed(
           new Error(

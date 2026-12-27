@@ -1,11 +1,7 @@
 import {
-  isExportDeclaration,
   isExternalModuleReference,
-  isImportDeclaration,
-  isImportEqualsDeclaration,
   isImportTypeNode,
   isLiteralTypeNode,
-  isModuleDeclaration,
   isStringLiteralLikeNode,
 } from "tsrs/ast";
 import type { FileReference, Node, SourceFile } from "tsrs/ast";
@@ -17,9 +13,11 @@ import type {
   ResolvedTypeReferenceDirective,
 } from "tsrs/async";
 
-import { COMPILER_LIBRARY_DIRECTORY } from "#typepeek/inspection/compiler/compiler-distribution";
 import type { CompilerWorkSession } from "#typepeek/inspection/compiler/compiler-work-session";
-import { isTypeScriptStandardLibraryDeclaration } from "#typepeek/inspection/compiler/typescript-standard-library";
+import {
+  isTypeScriptStandardLibraryDeclaration,
+  standardLibraryFile,
+} from "#typepeek/inspection/compiler/typescript-standard-library";
 import {
   evidencePathExists,
   resolveEvidencePath,
@@ -487,6 +485,31 @@ const authorizeTypeReferenceDirective =
     );
   };
 
+/** Reads how one collected module specifier selects its export condition. */
+const importAccessStyle = (specifier: Node, mode: AccessStyle): AccessStyle => {
+  const { parent } = specifier;
+
+  if (isExternalModuleReference(parent)) {
+    return "require";
+  }
+
+  if (!isLiteralTypeNode(parent) || !isImportTypeNode(parent.parent)) {
+    return mode;
+  }
+
+  const explicitMode = parent.parent.attributes?.attributes.find(
+    (attribute) => attribute.name.text === "resolution-mode"
+  )?.value;
+
+  if (explicitMode === undefined || !isStringLiteralLikeNode(explicitMode)) {
+    return mode;
+  }
+
+  const { text } = explicitMode;
+
+  return text === "import" || text === "require" ? text : mode;
+};
+
 /** Owns authorized declaration dependencies and the resolution receipts used by native programs. */
 export class InstalledDeclarationResolution {
   private readonly state: ResolutionState;
@@ -543,7 +566,9 @@ export class InstalledDeclarationResolution {
     if (
       !isAuthorizedSourceCandidate(this.state.allowedPackageRoots, fileName)
     ) {
-      throw new StaticBoundaryInspectionError(OUTSIDE_PACKAGE_MESSAGE);
+      throw StaticBoundaryInspectionError.make({
+        message: OUTSIDE_PACKAGE_MESSAGE,
+      });
     }
 
     const canonical = resolveEvidencePath(fileName);
@@ -551,7 +576,9 @@ export class InstalledDeclarationResolution {
     if (
       !isAuthorizedSourceCandidate(this.state.allowedPackageRoots, canonical)
     ) {
-      throw new StaticBoundaryInspectionError(OUTSIDE_PACKAGE_MESSAGE);
+      throw StaticBoundaryInspectionError.make({
+        message: OUTSIDE_PACKAGE_MESSAGE,
+      });
     }
 
     return canonical;
@@ -656,7 +683,9 @@ export class InstalledDeclarationResolution {
           isPathWithin(root, canonical)
       )
     ) {
-      throw new StaticBoundaryInspectionError(OUTSIDE_PACKAGE_MESSAGE);
+      throw StaticBoundaryInspectionError.make({
+        message: OUTSIDE_PACKAGE_MESSAGE,
+      });
     }
   }
 
@@ -713,11 +742,10 @@ export class InstalledDeclarationResolution {
       file.referencedFiles.length * 3 + file.typeReferenceDirectives.length
     );
 
-    const mode = isTypeScriptStandardLibraryDeclaration(file.fileName)
-      ? "import"
-      : (this.work.readEvidenceFileFormat(file.fileName, [
-          ...this.state.allowedPackageRoots,
-        ]) ?? "import");
+    const mode =
+      this.work.readEvidenceFileFormat(file.fileName, [
+        ...this.state.allowedPackageRoots,
+      ]) ?? "import";
 
     for (const reference of file.referencedFiles) {
       const path = nodePath.resolve(
@@ -749,17 +777,12 @@ export class InstalledDeclarationResolution {
     });
 
     const libraries = file.libReferenceDirectives.map((reference) =>
-      nodePath.join(
-        COMPILER_LIBRARY_DIRECTORY,
-        `lib.${reference.fileName.toLowerCase()}.d.ts`
-      )
+      standardLibraryFile(reference.fileName)
     );
 
     const seen = new Set<string>();
 
-    const localRoots = isTypeScriptStandardLibraryDeclaration(file.fileName)
-      ? new Set([COMPILER_LIBRARY_DIRECTORY])
-      : containingPackageRoots(this.state, file.fileName);
+    const localRoots = containingPackageRoots(this.state, file.fileName);
 
     const requests: {
       readonly specifier: string;
@@ -775,7 +798,9 @@ export class InstalledDeclarationResolution {
         );
 
         if (![...localRoots].some((root) => isPathWithin(root, candidate))) {
-          throw new StaticBoundaryInspectionError(OUTSIDE_PACKAGE_MESSAGE);
+          throw StaticBoundaryInspectionError.make({
+            message: OUTSIDE_PACKAGE_MESSAGE,
+          });
         }
       }
 
@@ -789,54 +814,21 @@ export class InstalledDeclarationResolution {
       requests.push({ accessStyle, specifier });
     };
 
-    const visit = (node: Node): void => {
-      if (
-        (isImportDeclaration(node) || isExportDeclaration(node)) &&
-        node.moduleSpecifier !== undefined &&
-        isStringLiteralLikeNode(node.moduleSpecifier)
-      ) {
-        add(node.moduleSpecifier.text);
-      } else if (
-        isImportEqualsDeclaration(node) &&
-        isExternalModuleReference(node.moduleReference) &&
-        isStringLiteralLikeNode(node.moduleReference.expression)
-      ) {
-        add(node.moduleReference.expression.text, "require");
-      } else if (
-        isImportTypeNode(node) &&
-        isLiteralTypeNode(node.argument) &&
-        isStringLiteralLikeNode(node.argument.literal)
-      ) {
-        const explicitMode = node.attributes?.attributes.find(
-          (attribute) => attribute.name.text === "resolution-mode"
-        )?.value;
-
-        let referenceMode = mode;
-
-        if (
-          explicitMode !== undefined &&
-          isStringLiteralLikeNode(explicitMode)
-        ) {
-          const { text: referenceText } = explicitMode;
-
-          if (referenceText === "import" || referenceText === "require") {
-            referenceMode = referenceText;
-          }
-        }
-
-        add(node.argument.literal.text, referenceMode);
-      } else if (
-        isModuleDeclaration(node) &&
-        isStringLiteralLikeNode(node.name) &&
-        node.name.text.startsWith(".")
-      ) {
-        add(node.name.text);
+    // The parser already collected every module reference, so no tree walk is needed.
+    for (const specifier of file.imports) {
+      if (isStringLiteralLikeNode(specifier)) {
+        add(specifier.text, importAccessStyle(specifier, mode));
       }
+    }
 
-      node.forEachChild(visit);
-    };
-
-    visit(file);
+    for (const augmentation of file.moduleAugmentations) {
+      if (
+        isStringLiteralLikeNode(augmentation) &&
+        augmentation.text.startsWith(".")
+      ) {
+        add(augmentation.text);
+      }
+    }
 
     // Account for native resolution round trips before performing any of them.
     // A unique import reserves eight host-work units in addition to its callbacks.

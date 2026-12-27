@@ -37,10 +37,10 @@ interface StandardNamespaceScan {
 
 const standardLibraryLimit =
   function standardLibraryLimit(): InspectionLimitError {
-    return new InspectionLimitError(
-      "standard-library-catalog",
-      "Inspection exceeded its standard library catalog limit."
-    );
+    return InspectionLimitError.make({
+      exceededBudget: "standard-library-catalog",
+      message: "Inspection exceeded its standard library catalog limit.",
+    });
   };
 
 const standardNamespaceName = function standardNamespaceName(
@@ -247,7 +247,7 @@ export const readStandardGlobalCatalogEffect = Effect.fnUntraced(
 
           return yield* Effect.void;
         }),
-      { discard: true }
+      { concurrency: 1, discard: true }
     );
     addStandardGlobal(names, "globalThis", "value");
 

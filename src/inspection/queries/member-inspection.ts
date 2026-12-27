@@ -33,7 +33,7 @@ import {
   publicDeclarations,
 } from "#typepeek/inspection/projection/public-declaration-selection";
 import { mapAsync, filterAsync } from "#typepeek/shared/async-collection";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 
 export interface DiscoveredPublicMembers {
   readonly totalMembers: number;
@@ -88,9 +88,9 @@ const resolveAliasTarget = async function resolveAliasTarget(
   checker: Checker,
   symbol: CompilerSymbol
 ): Promise<CompilerSymbol> {
-  return bitwiseAnd(symbol.flags, SymbolFlags.Alias) === 0
-    ? symbol
-    : await aliasedSymbol(checker, symbol);
+  return hasBits(symbol.flags, SymbolFlags.Alias)
+    ? await aliasedSymbol(checker, symbol)
+    : symbol;
 };
 
 /** Bounds raw export tables and star edges before either value or namespace expansion. */
@@ -144,9 +144,10 @@ const reserveNamespaceExpansion = async function reserveNamespaceExpansion(
         );
 
         if (target === undefined) {
-          throw new UnsupportedInspectionError(
-            "Member Discovery could not resolve a namespace reexport from Installed Evidence."
-          );
+          throw UnsupportedInspectionError.make({
+            message:
+              "Member Discovery could not resolve a namespace reexport from Installed Evidence.",
+          });
         }
 
         pending.push(await resolveAliasTarget(checker, target));
@@ -175,9 +176,9 @@ const memberType = async function memberType(
   space: "type" | "value"
 ): Promise<Type | undefined> {
   if (space === "type") {
-    return bitwiseAnd(symbol.flags, SymbolFlags.Type) === 0
-      ? undefined
-      : await checker.getDeclaredTypeOfSymbol(symbol);
+    return hasBits(symbol.flags, SymbolFlags.Type)
+      ? await checker.getDeclaredTypeOfSymbol(symbol)
+      : undefined;
   }
 
   let declaration = await valueDeclarationOf(symbol);
@@ -200,7 +201,7 @@ const memberInSpace = async function memberInSpace(
   construction: InspectionResultConstruction
 ): Promise<CompilerSymbol | undefined> {
   if (space === "namespace") {
-    if (bitwiseAnd(symbol.flags, SymbolFlags.Module) === 0) {
+    if (!hasBits(symbol.flags, SymbolFlags.Module)) {
       return undefined;
     }
 
@@ -271,8 +272,8 @@ const isUndeclaredPublicProperty = async function isUndeclaredPublicProperty(
   symbol: CompilerSymbol
 ): Promise<boolean> {
   if (
-    bitwiseAnd(symbol.flags, SymbolFlags.Property) === 0 ||
-    bitwiseAnd(symbol.flags, SymbolFlags.Prototype) !== 0
+    !hasBits(symbol.flags, SymbolFlags.Property) ||
+    hasBits(symbol.flags, SymbolFlags.Prototype)
   ) {
     return false;
   }
@@ -347,13 +348,13 @@ const membersInSpace = async function membersInSpace(
   construction: InspectionResultConstruction
 ): Promise<readonly CompilerSymbol[]> {
   if (space === "namespace") {
-    return bitwiseAnd(symbol.flags, SymbolFlags.Module) === 0
-      ? []
-      : await resolvedNamespaceMembers(checker, symbol, construction);
+    return hasBits(symbol.flags, SymbolFlags.Module)
+      ? await resolvedNamespaceMembers(checker, symbol, construction)
+      : [];
   }
 
   const reserved =
-    space === "value" && bitwiseAnd(symbol.flags, SymbolFlags.Module) !== 0
+    space === "value" && hasBits(symbol.flags, SymbolFlags.Module)
       ? await reserveNamespaceExpansion(checker, symbol, construction)
       : 0;
 
@@ -397,9 +398,10 @@ export const discoverPublicMembers = async function discoverPublicMembers(
           await resolveAliasTarget(checker, candidate)
         )
       ) {
-        throw new UnsupportedInspectionError(
-          "Member Discovery cannot describe public members without declaration evidence."
-        );
+        throw UnsupportedInspectionError.make({
+          message:
+            "Member Discovery cannot describe public members without declaration evidence.",
+        });
       }
 
       const { name } = candidate;
@@ -409,9 +411,10 @@ export const discoverPublicMembers = async function discoverPublicMembers(
         Buffer.byteLength(name) > MAX_MEMBER_PATH_SEGMENT_BYTES ||
         candidate.escapedName !== escapeLeadingUnderscores(name)
       ) {
-        throw new UnsupportedInspectionError(
-          "Member Discovery found a public name without a bounded exact selector."
-        );
+        throw UnsupportedInspectionError.make({
+          message:
+            "Member Discovery found a public name without a bounded exact selector.",
+        });
       }
 
       // Enumeration includes type-only star exports that exact value lookup rejects.
@@ -449,10 +452,10 @@ export const discoverPublicMembers = async function discoverPublicMembers(
     });
 
   if (members.length > MAX_MEMBER_MATCHES) {
-    throw new InspectionLimitError(
-      "member-matches",
-      "Inspection exceeded its Member match limit."
-    );
+    throw InspectionLimitError.make({
+      exceededBudget: "member-matches",
+      message: "Inspection exceeded its Member match limit.",
+    });
   }
 
   return { members, totalMembers: names.size };

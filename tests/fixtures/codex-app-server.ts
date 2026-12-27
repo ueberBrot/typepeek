@@ -2,12 +2,12 @@
 import nodePath from "node:path";
 import { createInterface } from "node:readline";
 
-import { Schema } from "effect";
+import { Console, Effect, Schema } from "effect";
 
 const TURN_COMPLETED = "turn/completed";
 
 if (process.argv[2] === "--version") {
-  console.log("codex-fixture");
+  Effect.runSync(Console.log("codex-fixture"));
   process.exit(0);
 }
 
@@ -27,9 +27,15 @@ if (process.argv[2] === "sandbox") {
     );
   }
 
-  console.log("isolation verified");
+  Effect.runSync(Console.log("isolation verified"));
   process.exit(0);
 }
+
+const runAfter = (milliseconds: number, action: () => void): void => {
+  Effect.runFork(
+    Effect.sleep(milliseconds).pipe(Effect.andThen(Effect.sync(action)))
+  );
+};
 
 const send = (message: Schema.Json): void => {
   process.stdout.write(`${JSON.stringify(message)}\n`);
@@ -166,15 +172,15 @@ const handleRequest = (request: typeof requestSchema.Type): void => {
         turnId: "turn",
       },
     });
-    setTimeout(() => {
+    runAfter(20, () => {
       raw({
         call_id: "read",
         output:
           "export declare function clean(version: string, optionsOrLoose?: boolean | semver.Options): string | null;",
         type: "function_call_output",
       });
-    }, 20);
-    setTimeout(() => {
+    });
+    runAfter(180, () => {
       send({
         method: "item/completed",
         params: {
@@ -205,7 +211,7 @@ const handleRequest = (request: typeof requestSchema.Type): void => {
           },
         },
       });
-    }, 180);
+    });
   } else if (
     request.method === "thread/backgroundTerminals/clean" &&
     process.env["CODEX_FIXTURE_CROSS_THREAD_CLEANUP"] === "1"

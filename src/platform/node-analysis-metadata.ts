@@ -12,8 +12,8 @@ export const writeAnalysisMetadata = (text: string) =>
         evaluate: () => createWriteStream("", { fd: 3 }),
         onError: (cause) =>
           systemError({
-            _tag: "Unknown",
             cause,
+            _tag: "Unknown",
             method: "writeAnalysisMetadata",
             module: "FileSystem",
           }),

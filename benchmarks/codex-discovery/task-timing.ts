@@ -149,9 +149,9 @@ class TaskTimeline {
 
   private incomplete(reason: string): TaskTiming {
     return {
+      reason,
       commandSeconds: null,
       outsideToolsSeconds: null,
-      reason,
       taskSeconds: null,
       toolCalls: this.requests.size,
       toolSeconds: null,
@@ -187,15 +187,15 @@ class TaskTimeline {
     const toolSeconds = toolMilliseconds / 1000;
 
     return {
+      taskSeconds,
+      toolSeconds,
       commandSeconds:
         this.commands === 0 || this.commandMilliseconds === null
           ? null
           : this.commandMilliseconds / 1000,
       outsideToolsSeconds: Math.max(0, taskSeconds - toolSeconds),
       reason: null,
-      taskSeconds,
       toolCalls: this.requests.size,
-      toolSeconds,
     };
   }
 }

@@ -1,5 +1,5 @@
 import type { Scope } from "effect";
-import { Cause, Effect } from "effect";
+import { Cause, Effect, Schema } from "effect";
 import { constVoid } from "effect/Function";
 
 import type {
@@ -18,6 +18,7 @@ import {
   compilerTask,
 } from "#typepeek/inspection/compiler/compiler-effect";
 import { createCompilerSessionOwner } from "#typepeek/inspection/compiler/compiler-session-owner";
+import type { InspectableModuleSelection } from "#typepeek/inspection/evidence/installed-evidence";
 import { selectInspectableModule } from "#typepeek/inspection/evidence/installed-evidence";
 import type { InstalledEvidenceProof } from "#typepeek/inspection/evidence/installed-evidence-fingerprint";
 import { createInstalledEvidenceFingerprintRecorder } from "#typepeek/inspection/evidence/installed-evidence-fingerprint";
@@ -54,13 +55,19 @@ const missingSpecifierOutcome = function missingSpecifierOutcome(
 const readCachedAnalysis = async function readCachedAnalysis(
   identity: InspectionCacheIdentity | undefined,
   proof: InstalledEvidenceProof | undefined,
-  readCache: boolean
+  readCache: boolean,
+  selection: InspectableModuleSelection
 ): Promise<AnalysisExecution | undefined> {
   if (!readCache || identity === undefined || proof === undefined) {
     return undefined;
   }
 
-  const cachedOutcome = await readInspectionCacheOutcome(identity, proof);
+  // Proof replay reuses the process that selection started.
+  const cachedOutcome = await readInspectionCacheOutcome(
+    identity,
+    proof,
+    () => selection.compilerWorkSession.native
+  );
 
   if (cachedOutcome === undefined) {
     return undefined;
@@ -90,7 +97,7 @@ const prepareAnalyzedCacheWrite = function prepareAnalyzedCacheWrite(
 };
 
 const errorOutcome = function errorOutcome(cause: unknown): InspectionOutcome {
-  if (cause instanceof InspectionLimitError) {
+  if (Schema.is(InspectionLimitError)(cause)) {
     return {
       exceededBudget: cause.exceededBudget,
       message: cause.message,
@@ -99,7 +106,7 @@ const errorOutcome = function errorOutcome(cause: unknown): InspectionOutcome {
     };
   }
 
-  if (cause instanceof StaticBoundaryInspectionError) {
+  if (Schema.is(StaticBoundaryInspectionError)(cause)) {
     return {
       message: cause.message,
       reason: "static-boundary",
@@ -108,7 +115,7 @@ const errorOutcome = function errorOutcome(cause: unknown): InspectionOutcome {
   }
 
   // Unexpected errors may expose host paths or analyzer internals; return a generic failure.
-  return cause instanceof UnsupportedInspectionError
+  return Schema.is(UnsupportedInspectionError)(cause)
     ? {
         message: cause.message,
         reason: "unsupported-evidence",
@@ -149,7 +156,12 @@ export const analyzeInspectionEffect = Effect.fnUntraced(
 
     const cached = yield* compilerTask(
       async () =>
-        await readCachedAnalysis(identity, recorder.snapshot(), readCache)
+        await readCachedAnalysis(
+          identity,
+          recorder.snapshot(),
+          readCache,
+          selection
+        )
     );
 
     if (cached !== undefined) {
@@ -174,7 +186,7 @@ export const analyzeInspectionEffect = Effect.fnUntraced(
 
           return Effect.succeed<AnalysisExecution>({
             outcome: errorOutcome(
-              error instanceof CompilerTaskError ? error.cause : error
+              Schema.is(CompilerTaskError)(error) ? error.cause : error
             ),
           });
         }

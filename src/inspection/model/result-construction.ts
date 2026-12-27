@@ -310,10 +310,10 @@ export class InspectionResultConstruction {
     this.#memberCandidates += count;
 
     if (this.#memberCandidates > MAX_MEMBER_CANDIDATES) {
-      throw new InspectionLimitError(
-        "member-candidates",
-        "Inspection exceeded its Member candidate limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "member-candidates",
+        message: "Inspection exceeded its Member candidate limit.",
+      });
     }
   }
   memberDiscovery(

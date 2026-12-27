@@ -9,14 +9,14 @@ const observation = (
   reportedTokens: number,
   repeat = 0
 ): ComparisonObservation => ({
+  condition,
+  repeat,
   artifactDirectory: "/unused",
   classification: "task",
-  condition,
   effort: "low",
   finalAnswer: { passed: true },
   model: "gpt-6.1-sol",
   passed: true,
-  repeat,
   task: "example",
   telemetry: {
     inputTokens: reportedTokens,
@@ -24,10 +24,10 @@ const observation = (
     usageComplete: true,
   },
   timing: {
+    taskSeconds,
     commandSeconds: null,
     outsideToolsSeconds: taskSeconds / 2,
     reason: null,
-    taskSeconds,
     toolCalls: 1,
     toolSeconds: taskSeconds / 2,
   },

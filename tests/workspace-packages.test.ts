@@ -35,8 +35,8 @@ describe("workspace Resolution Contexts", () => {
     ).toStrictEqual(
       PACKAGE_MANAGER_PINS.map(({ manager, version }) => ({
         manager,
-        sourceWorkspaceIsLink: true,
         version,
+        sourceWorkspaceIsLink: true,
       }))
     );
   });

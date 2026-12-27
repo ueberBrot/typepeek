@@ -1,4 +1,4 @@
-import { Cause, Effect, Option, Stdio } from "effect";
+import { Cause, Effect, Option, Stdio, Schema } from "effect";
 import { CliError, CliOutput, Command } from "effect/cli";
 import type { PlatformError } from "effect/PlatformError";
 
@@ -184,8 +184,8 @@ const diagnostic = (
   exitCode: number
 ) =>
   writeCapturedDiagnostic(rawInputs, {
-    exceeded: Buffer.byteLength(error.message) > MAX_CLI_DIAGNOSTIC_BYTES,
     exitCode,
+    exceeded: Buffer.byteLength(error.message) > MAX_CLI_DIAGNOSTIC_BYTES,
     stderr: error.message,
   }).pipe(Effect.andThen(setExitCode(exitCode)));
 
@@ -236,11 +236,11 @@ const cliPresenter = (stdio: Stdio.Stdio): CliOutput.Presenter => ({
 });
 
 const failureExitCode = (error: Error): number => {
-  if (error instanceof InvalidInvocationError) {
+  if (Schema.is(InvalidInvocationError)(error)) {
     return INVALID_INVOCATION_EXIT_CODE;
   }
 
-  return error instanceof InspectionFailureError
+  return Schema.is(InspectionFailureError)(error)
     ? INSPECTION_FAILURE_EXIT_CODE
     : INTERNAL_ERROR_EXIT_CODE;
 };
@@ -284,7 +284,7 @@ export const createCliRunner =
       if (requestsPretty(rawInputs) && !requestsJson(rawInputs)) {
         return yield* diagnostic(
           rawInputs,
-          new InvalidInvocationError({ message: "--pretty requires --json." }),
+          InvalidInvocationError.make({ message: "--pretty requires --json." }),
           INVALID_INVOCATION_EXIT_CODE
         );
       }

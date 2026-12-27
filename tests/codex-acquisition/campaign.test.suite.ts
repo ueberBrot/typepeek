@@ -177,8 +177,8 @@ export const registerAcquisitionCampaignTests =
 
           expect([study.attempts[0], study.groups[0]]).toStrictEqual([
             match.objectContaining({
-              classification: "task",
               passed,
+              classification: "task",
               telemetry: match.objectContaining({
                 inputTokens: 100,
                 outputTokens: 20,

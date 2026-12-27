@@ -99,14 +99,14 @@ const validationInputs = [
   ".node-version",
 ];
 
-const inspectionCoreChunk = function inspectionCoreChunk(
-  moduleId: string
-): string | undefined {
-  return moduleId
-    .replaceAll("\\", "/")
-    .endsWith("/src/inspection/model/protocol.ts")
-    ? "inspection-outcome-codec"
-    : undefined;
+// The CLI and its worker share the protocol codec, so give it one named chunk.
+const inspectionCodecSplitting = {
+  groups: [
+    {
+      name: "inspection-outcome-codec",
+      test: /[\\/]src[\\/]inspection[\\/]model[\\/]protocol\.ts$/u,
+    },
+  ],
 };
 
 export default defineConfig({
@@ -127,13 +127,12 @@ export default defineConfig({
         /^effect\//u,
         /^@effect\/platform-bun(?:\/|$)/u,
         /^tsrs(?:\/|$)/u,
-        "semver",
       ],
       output: {
         // analysis-process.ts resolves the worker relative to a shared chunk,
         // so shared chunks must stay at the output root.
         chunkFileNames: "[name]-[hash].js",
-        manualChunks: inspectionCoreChunk,
+        codeSplitting: inspectionCodecSplitting,
       },
     },
     sourcemap: true,
@@ -230,6 +229,39 @@ export default defineConfig({
       },
     ],
     rules: {
+      // Opt-in Effect rules beyond the recommended preset.
+      "effecttsgo/any-unknown-in-error-context": "error",
+      "effecttsgo/crypto-random-uuid": "error",
+      "effecttsgo/deterministic-keys": "error",
+      "effecttsgo/effect-do-notation": "error",
+      "effecttsgo/effect-try-without-catch": "error",
+      "effecttsgo/extends-native-error": "error",
+      "effecttsgo/for-loop-push-to-for-each": "error",
+      "effecttsgo/global-console": "error",
+      "effecttsgo/global-date": "error",
+      "effecttsgo/global-fetch": "error",
+      "effecttsgo/global-random": "error",
+      "effecttsgo/global-timers": "error",
+      "effecttsgo/instance-of-schema": "error",
+      "effecttsgo/map-map-error-to-map-both": "error",
+      "effecttsgo/missing-concurrency-option": "error",
+      "effecttsgo/missing-effect-service-dependency": "error",
+      "effecttsgo/nested-effect-gen-yield": "error",
+      "effecttsgo/new-promise": "error",
+      "effecttsgo/new-schema-class": "error",
+      "effecttsgo/no-static-layer-on-service": "error",
+      "effecttsgo/prefer-schema-tagged-error": "error",
+      "effecttsgo/prefer-schema-type-property": "error",
+      "effecttsgo/promise-all-in-effect": "error",
+      "effecttsgo/promise-race-in-effect": "error",
+      "effecttsgo/provide-merge-all-to-array": "error",
+      "effecttsgo/schema-union-of-literals": "error",
+      "effecttsgo/service-not-as-class": "error",
+      "effecttsgo/strict-boolean-expressions": "error",
+      "effecttsgo/type-union-to-schema-union": "error",
+      "effecttsgo/unnecessary-arrow-block": "error",
+      "effecttsgo/unsafe-effect-type-assertion": "error",
+      "effecttsgo/yield-in-call-argument": "error",
       "import/no-namespace": "error",
     },
   },
@@ -257,7 +289,7 @@ export default defineConfig({
       dts: ".d.ts",
       js: ".js",
     }),
-    outputOptions: { manualChunks: inspectionCoreChunk },
+    outputOptions: { codeSplitting: inspectionCodecSplitting },
     platform: "node",
     plugins: [effectSubpathImports],
     publint: {

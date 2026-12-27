@@ -43,5 +43,7 @@ export const hostNativePackage = Effect.gen(function* hostNativePackage() {
     return nativePackageName("linux", process.arch, "gnu");
   }
 
-  return nativePackageName("linux", process.arch, yield* reportLibc);
+  const libc = yield* reportLibc;
+
+  return nativePackageName("linux", process.arch, libc);
 });

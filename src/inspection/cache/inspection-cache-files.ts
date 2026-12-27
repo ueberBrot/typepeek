@@ -29,7 +29,7 @@ import {
   secureRandomUUID,
 } from "#typepeek/platform/platform-crypto";
 import { platformPath as nodePath } from "#typepeek/platform/platform-path";
-import { bitwiseAnd } from "#typepeek/shared/integer-bits";
+import { hasBits } from "#typepeek/shared/integer-bits";
 import { decodeJson } from "#typepeek/shared/json-data";
 
 const MAX_CACHE_DIRECTORY_ENTRIES = 256;
@@ -63,7 +63,7 @@ const isPrivateOwned = function isPrivateOwned(metadata: Stats): boolean {
 
   return (
     (userId === undefined || metadata.uid === userId) &&
-    bitwiseAnd(metadata.mode, 0o077) === 0
+    !hasBits(metadata.mode, 0o077)
   );
 };
 

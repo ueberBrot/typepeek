@@ -737,20 +737,20 @@ export const materializeDeclarationProviderFixture =
         ambientProviderContext,
         brokenExportEqualsNodeProviderContext,
         brokenNodeProviderContext,
-        cleanup: async () => {
-          await rm(fixtureRoot, { force: true, recursive: true });
-        },
         exportedImportNodeProviderContext,
         hoistedProviderContext,
         injectedNodeProviderContext,
         missingProviderContext,
         nestedProviderContext,
-        packageName: PACKAGE_NAME,
-        providerName: PROVIDER_NAME,
         providerOneContext,
         providerOnlyContext,
         providerTwoContext,
         selfTypedWithMalformedProviderContext,
+        cleanup: async () => {
+          await rm(fixtureRoot, { force: true, recursive: true });
+        },
+        packageName: PACKAGE_NAME,
+        providerName: PROVIDER_NAME,
       };
     } catch (error) {
       await rm(fixtureRoot, { force: true, recursive: true });

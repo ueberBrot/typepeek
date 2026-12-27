@@ -1,11 +1,6 @@
-import { Effect, Semaphore } from "effect";
-import type { Declaration, Node, SourceFile } from "tsrs/ast";
-import {
-  SyntaxKind,
-  isModuleDeclaration,
-  isStringLiteralLikeNode,
-  isTypeAliasDeclaration,
-} from "tsrs/ast";
+import { DateTime, Effect, Semaphore } from "effect";
+import type { Declaration, Node } from "tsrs/ast";
+import { SyntaxKind, isTypeAliasDeclaration } from "tsrs/ast";
 import { API, NodeBuilderFlags, SignatureKind, isRemoteNode } from "tsrs/async";
 import type {
   Checker,
@@ -20,7 +15,6 @@ import {
   COMPILER_INTRINSIC_FILE,
 } from "#typepeek/inspection/compiler/compiler-distribution";
 import { mergeCompilerFlags } from "#typepeek/inspection/compiler/compiler-flags";
-import { symbolsAtLocations } from "#typepeek/inspection/compiler/compiler-queries";
 import { createCompilerSessionOwner } from "#typepeek/inspection/compiler/compiler-session-owner";
 import type { CompilerSessionOwner } from "#typepeek/inspection/compiler/compiler-session-owner";
 import { platformPath as nodePath } from "#typepeek/platform/platform-path";
@@ -34,6 +28,9 @@ export interface ResolutionFileSystem {
   readonly realpath: (path: string) => string;
   readonly getDirectories: (path: string) => string[];
 }
+
+// Evidence is identified by content, so the compiler never sees real timestamps.
+const EPOCH = DateTime.toDate(DateTime.makeUnsafe(0));
 
 let fixtureSessions = createCompilerSessionOwner();
 const checkerSessions = new WeakMap<Checker, { readonly api: API }>();
@@ -125,7 +122,7 @@ export class CompilerSession {
 
           return mode === undefined
             ? undefined
-            : { mode, mtime: new Date(0), size: 0 };
+            : { mode, mtime: EPOCH, size: 0 };
         }, undefined),
       writeFile: () => {
         throw new Error("Inspection cannot emit compiler output.");
@@ -321,19 +318,6 @@ export const signatureText = async (
   return printCompilerNodeResult.trim().replace(/;$/u, "");
 };
 
-const sourceFilesOf = async (
-  program: Program
-): Promise<readonly SourceFile[]> => {
-  const names = await program.getSourceFileNames();
-
-  const sources = await mapAsync(
-    names,
-    async (file) => await program.getSourceFile(file)
-  );
-
-  return sources.filter((source): source is SourceFile => source !== undefined);
-};
-
 export const ambientModules = async (
   checker: Checker
 ): Promise<readonly CompilerSymbol[]> => {
@@ -343,35 +327,7 @@ export const ambientModules = async (
     return cached;
   }
 
-  const program = checkerPrograms.get(checker);
-
-  if (program === undefined) {
-    throw new Error("Ambient modules need an active program.");
-  }
-
-  const sourceFilesOfResult = await sourceFilesOf(program);
-
-  const declarations = sourceFilesOfResult.flatMap((file) =>
-    file.statements.filter(
-      (statement) =>
-        isModuleDeclaration(statement) &&
-        isStringLiteralLikeNode(statement.name)
-    )
-  );
-
-  const symbols = await symbolsAtLocations(
-    checker,
-    declarations.map((declaration) =>
-      isModuleDeclaration(declaration) ? declaration.name : declaration
-    )
-  );
-
-  const result = [
-    ...new Set(
-      symbols.flatMap((symbol) => (symbol === undefined ? [] : [symbol]))
-    ),
-  ];
-
+  const result = await checker.getAmbientModules();
   ambientModuleCache.set(checker, result);
 
   return result;

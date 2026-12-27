@@ -63,10 +63,10 @@ const readBoundedDirectoryEntries = function readBoundedDirectoryEntries(
     traversal.entries += 1;
 
     if (traversal.entries > MAX_PUBLIC_SUBPATH_FILE_ENTRIES) {
-      throw new InspectionLimitError(
-        "public-subpath-files",
-        "Inspection exceeded its Public Subpath file traversal limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "public-subpath-files",
+        message: "Inspection exceeded its Public Subpath file traversal limit.",
+      });
     }
   });
 
@@ -205,10 +205,11 @@ const readBoundedPackageFiles = function readBoundedPackageFiles(
     const candidate = requireDefined(pending.pop());
 
     if (candidate.depth > MAX_PUBLIC_SUBPATH_FILE_DEPTH) {
-      throw new InspectionLimitError(
-        "public-subpath-files",
-        "Inspection exceeded its Public Subpath file traversal depth limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "public-subpath-files",
+        message:
+          "Inspection exceeded its Public Subpath file traversal depth limit.",
+      });
     }
 
     const directoryEntries = readBoundedDirectoryEntries(

@@ -328,6 +328,15 @@ const materializeConsumer = async function materializeConsumer(
     })
   );
 
+  if (packageManager.manager === "pnpm") {
+    // The artifact under test names platform packages that npm receives only at release.
+    // pnpm fails when an optional package is missing from the registry; npm and Bun skip it.
+    await writeFile(
+      nodePath.join(resolutionContext, "pnpm-workspace.yaml"),
+      'ignoredOptionalDependencies:\n  - "typepeek-*"\n'
+    );
+  }
+
   const version = await installDeclaredPackages({
     cacheRoot: fixtureRoot,
     diagnosticContext: `${packageManager.manager} consumer Resolution Context ${resolutionContext}, installed packages ${["typepeek", ...Object.keys(INSPECTION_TARGET_PINS)].join(", ")}`,
@@ -380,22 +389,23 @@ const materializeConsumer = async function materializeConsumer(
     analysisProcessEntryPath,
     executableKind,
     executablePath,
-    manager: packageManager.manager,
     packageScriptSentinel,
     productionDependencyPaths,
     resolutionContext,
+    typepeekTarballPath,
+    version,
+    manager: packageManager.manager,
     run: async (cliArguments) =>
       await staticInspection.run({
+        cliArguments,
+        resolutionContext,
         adapter: {
           analysisProcessEntryPath,
           executablePath,
           kind: "installed",
         },
-        cliArguments,
         diagnosticContext: `${packageManager.manager} consumer Resolution Context ${resolutionContext}, installed package ${cliArguments[0] ?? "unknown"}`,
-        resolutionContext,
       }),
-    typepeekTarballPath,
     verifyNoInspectionIo: staticInspection.verifyNoIo,
     verifyNoLibraryImports: async () => {
       const script = [
@@ -417,7 +427,6 @@ const materializeConsumer = async function materializeConsumer(
         }
       );
     },
-    version,
   };
 };
 

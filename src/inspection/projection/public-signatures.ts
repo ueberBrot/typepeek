@@ -140,10 +140,10 @@ const appendSignatureCandidates = async function appendSignatureCandidates(
     }
 
     if (candidates.length >= MAX_SIGNATURES) {
-      throw new InspectionLimitError(
-        "signatures",
-        "Inspection exceeded its Module Export signature limit."
-      );
+      throw InspectionLimitError.make({
+        exceededBudget: "signatures",
+        message: "Inspection exceeded its Module Export signature limit.",
+      });
     }
 
     candidates.push({
@@ -302,10 +302,11 @@ const inspectBoundedSignatures = async function inspectBoundedSignatures<Value>(
         signatureBytes > MAX_SIGNATURE_BYTES ||
         totalBytes > MAX_SIGNATURE_TOTAL_BYTES
       ) {
-        throw new InspectionLimitError(
-          "signature-bytes",
-          "Inspection exceeded its Module Export signature byte limit."
-        );
+        throw InspectionLimitError.make({
+          exceededBudget: "signature-bytes",
+          message:
+            "Inspection exceeded its Module Export signature byte limit.",
+        });
       }
 
       return projection.retain(inspectedSignature);

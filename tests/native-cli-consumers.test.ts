@@ -64,10 +64,10 @@ describe
       })
     );
     await installDeclaredPackages({
+      packageManager,
       cacheRoot: workspace,
       diagnosticContext: `${packageManager.manager} native package installation`,
       offline: false,
-      packageManager,
       resolutionContext: workspace,
     });
 

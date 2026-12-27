@@ -54,7 +54,7 @@ export const runProtocolWire = Effect.fnUntraced(function* runProtocolWire() {
 
       yield* Stream.make(`${text}\n`).pipe(
         Stream.run(stdio.stdout()),
-        Effect.mapError(() => new ProtocolOutputError({}))
+        Effect.mapError(() => ProtocolOutputError.make({}))
       );
       exitCode = Math.max(exitCode, failureExitCode);
 
@@ -98,7 +98,7 @@ export const runProtocolWire = Effect.fnUntraced(function* runProtocolWire() {
       const error = Option.getOrUndefined(Cause.findErrorOption(cause));
 
       return (
-        error instanceof ProtocolOutputError
+        Schema.is(ProtocolOutputError)(error)
           ? Effect.void
           : write(internalProtocolWireError(), INTERNAL_ERROR_EXIT_CODE).pipe(
               Effect.ignore

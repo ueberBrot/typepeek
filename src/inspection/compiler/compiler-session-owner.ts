@@ -52,10 +52,10 @@ export const createCompilerSessionOwner = (): CompilerSessionOwner => {
   );
 
   return {
+    closeEffect,
     close: async () => {
       await runAdapterEffect(closeEffect);
     },
-    closeEffect,
     release: (resource) => {
       resources.delete(resource);
     },

@@ -4,10 +4,12 @@ import nodePath from "node:path";
 import { parseArgs } from "node:util";
 
 import { defineSandbox, defineWorkspace } from "@tanstack/ai-sandbox";
+import { Effect } from "effect";
 
 import { runCommand } from "#typepeek/platform/process-command";
 
 import { prepareOutputDirectory } from "../support/output-directory.ts";
+import { isoTimestamp } from "../support/timestamp.ts";
 import { createHarnessArtifacts } from "./artifacts.ts";
 import { cleanupSandboxRun } from "./cleanup.ts";
 import { codexSandbox } from "./codex-sandbox.ts";
@@ -28,7 +30,9 @@ Tasks: test, quality, benchmark-smoke, benchmark, agent-smoke
   --timeout-seconds N      Bound setup and execution (default: 600)
   --model NAME             Codex model for agent-smoke
 
-Requires Docker Sandboxes ${MIN_SBX_VERSION} or newer, sbx login, Docker-managed Codex OAuth, and initialized Docker network policy.
+Requires Docker Sandboxes ${MIN_SBX_VERSION} or newer, sbx login, and initialized Docker network policy.
+Live benchmark and agent-smoke tasks also need a Codex login on this machine ("codex login"). They copy it into the
+sandbox, and remove both the copy and the sandbox afterwards.
 Runs use a private clone of tracked working-tree files. Stage new source files first.
 Benchmark arguments follow -- benchmark; provisioning is outside measurement.
 Live benchmark and agent-smoke tasks consume subscription usage.
@@ -41,9 +45,9 @@ const { values, positionals } = parseArgs({
   options: {
     check: { default: false, type: "boolean" },
     cleanup: { type: "string" },
-    model: { default: "gpt-6.1-sol", type: "string" },
+    model: { default: "gpt-6.2-sol", type: "string" },
     output: {
-      default: `.benchmarks/sandbox/${new Date().toISOString().replaceAll(":", "-")}`,
+      default: `.benchmarks/sandbox/${isoTimestamp().replaceAll(":", "-")}`,
       type: "string",
     },
     "timeout-seconds": { default: "600", type: "string" },
@@ -88,6 +92,11 @@ if (values.cleanup !== undefined) {
 
   const agentSmoke = task === "agent-smoke";
 
+  const liveBenchmark =
+    task === "benchmark" &&
+    !cliArguments.includes("--prepare-only") &&
+    !cliArguments.includes("--dry-run");
+
   const command = agentSmoke
     ? undefined
     : `export PATH="$HOME/.local/typepeek-node/bin:$PATH"; ${harnessCommand(task, cliArguments)}`;
@@ -114,10 +123,10 @@ if (values.cleanup !== undefined) {
   const runId = `typepeek-${randomUUID()}`;
 
   const sandbox = defineSandbox({
+    provider,
     fileEvents: { diff: true },
     id: "typepeek-test-suite",
     lifecycle: { destroyOnComplete: false, reuse: "none", snapshot: "none" },
-    provider,
     workspace: defineWorkspace({
       setup: agentSmoke ? [] : HARNESS_SETUP,
       source: { path: staged.directory, type: "local" },
@@ -127,9 +136,9 @@ if (values.cleanup !== undefined) {
   const harness = createTestHarness({ artifacts, runId, sandbox });
   harness.artifacts.record("manifest.jsonl", {
     runId,
+    task,
     sbx: version.stdout,
     sourceHash: staged.hash,
-    task,
   });
 
   try {
@@ -141,7 +150,10 @@ if (values.cleanup !== undefined) {
             model: values.model,
             prompt: `Reply with exactly ${SMOKE_REPLY}. Do not use tools.`,
           })
-        : session.agents.command.run({ command });
+        : session.agents.command.run({
+            command,
+            usesCodexLogin: liveBenchmark,
+          });
 
     const cancel = async (): Promise<void> => {
       const outcomes = await Promise.allSettled([
@@ -165,9 +177,9 @@ if (values.cleanup !== undefined) {
     process.once("SIGINT", onInterrupt);
     process.once("SIGTERM", onInterrupt);
 
-    const timer = setTimeout(() => {
-      void cancel();
-    }, timeout);
+    const deadline = Effect.runFork(
+      Effect.sleep(timeout).pipe(Effect.andThen(Effect.promise(cancel)))
+    );
 
     try {
       const result = await operation;
@@ -188,11 +200,7 @@ if (values.cleanup !== undefined) {
         process.exitCode = 1;
       }
 
-      if (
-        task === "benchmark" &&
-        !cliArguments.includes("--prepare-only") &&
-        !cliArguments.includes("--dry-run")
-      ) {
+      if (liveBenchmark) {
         const handle = await sandbox.ensure({ runId, threadId: runId });
         const archive = ".benchmarks/sandbox-results.tar.gz";
 
@@ -211,7 +219,7 @@ if (values.cleanup !== undefined) {
         );
       }
     } finally {
-      clearTimeout(timer);
+      deadline.interruptUnsafe();
       process.removeListener("SIGINT", onInterrupt);
       process.removeListener("SIGTERM", onInterrupt);
       await session.close();

@@ -40,8 +40,8 @@ describe("static-inspection-boundary", () => {
         Object.values(fixture.contexts).map(
           async (resolutionContext) =>
             await inspectExport({
-              exportName: "inspect",
               resolutionContext,
+              exportName: "inspect",
               specifier: PACKAGE_NAME,
             })
         )

@@ -23,6 +23,6 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "tsrs": "0.20.1-ts7.1.0-beta"
+    "tsrs": "7.1.0"
   }
 }

@@ -27,8 +27,8 @@ const telemetry = (query: string) =>
         item: {
           aggregated_output: JSON.stringify({
             result: {
-              intent: "export-search",
               query,
+              intent: "export-search",
               specifier: "effect/Cause",
             },
             status: "success",
@@ -125,14 +125,14 @@ describe("codex-discovery", () => {
         plan.trials.slice(155),
         ["files", "typepeek-skill"],
         [
-          "gpt-6-astra/high",
-          "gpt-6-astra/low",
           "gpt-6-luna/high",
           "gpt-6-luna/low",
-          "gpt-6.1-sol/high",
-          "gpt-6.1-sol/low",
           "gpt-6.1-terra/high",
           "gpt-6.1-terra/low",
+          "gpt-6.2-sol/high",
+          "gpt-6.2-sol/low",
+          "gpt-6.3-astra/high",
+          "gpt-6.3-astra/low",
         ],
       ]);
       await expect(readdir(directory)).resolves.toStrictEqual([]);

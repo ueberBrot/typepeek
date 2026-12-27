@@ -191,7 +191,7 @@ class CodexTelemetryAccumulator {
     } else if (
       Predicate.isObjectOrArray(value) &&
       "method" in value &&
-      value["method"] === "rawResponse/completed"
+      value.method === "rawResponse/completed"
     ) {
       this.incompleteUsage = true;
     }

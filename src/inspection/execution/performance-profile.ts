@@ -1,4 +1,5 @@
 import { Clock, Config, Effect, Predicate, Result, Schema } from "effect";
+import { constVoid } from "effect/Function";
 
 import { peakResidentBytes } from "#typepeek/platform/runtime-process";
 import { writeStderr } from "#typepeek/platform/stdio";
@@ -73,7 +74,7 @@ export const profileInspectionPhase = function profileInspectionPhase<Value>(
     const result = inspect();
 
     if (Predicate.isPromiseLike(result)) {
-      void Promise.resolve(result).then(record, record);
+      void Promise.resolve(result).catch(constVoid).then(record);
     } else {
       record();
     }
