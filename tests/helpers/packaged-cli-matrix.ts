@@ -345,6 +345,13 @@ const materializeConsumer = async function materializeConsumer(
     resolutionContext,
   });
 
+  // These tests cover the JavaScript CLI. If npm already has this version, npm and Bun
+  // also install the prebuilt binaries, which the launcher would start instead.
+  await rm(nodePath.join(resolutionContext, "node_modules", "@ueberbrot"), {
+    force: true,
+    recursive: true,
+  });
+
   const staticInspection = await materializeStaticInspection(resolutionContext);
 
   const executablePath = nodePath.join(

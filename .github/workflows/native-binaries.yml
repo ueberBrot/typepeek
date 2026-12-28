@@ -77,12 +77,13 @@ jobs:
         run: >-
           docker run --rm --volume "$PWD:/workspace" --workdir /workspace --env NATIVE_DIRECTORY --env OVEN_TARGET node:24-alpine3.22@sha256:191c9f0080fcbbc6547a85dc0ff7988072214a355aabdc1d2ec55a7dae5eea8a sh -eu -c '"tooling/aot-compiler/node_modules/@oven/bun-$OVEN_TARGET/bin/bun" scripts/build-aot.ts --output "$NATIVE_DIRECTORY"'
 
-      - name: Pack installed artifacts with Vite+ and Bun
+      - name: Pack installed artifacts with npm, as the release does
         shell: bash
         run: |
           mkdir -p .vite-plus
-          vp pm pack --out "$PWD/.vite-plus/native.tgz" -- --ignore-scripts --cwd "$NATIVE_DIRECTORY"
-          vp pm pack --out "$PWD/.vite-plus/launcher.tgz" -- --ignore-scripts
+          pack() { mv "$(npm pack "$1" --ignore-scripts --silent)" "$2"; }
+          pack "./$NATIVE_DIRECTORY" "$TYPEPEEK_NATIVE_PACKAGE"
+          pack . "$TYPEPEEK_LAUNCHER_PACKAGE"
 
       - name: Test npm, pnpm, and Bun installations
         if: ${{ !matrix.musl }}

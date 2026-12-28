@@ -53,13 +53,20 @@ describe
     }
 
     workspace = await mkdtemp(nodePath.join(tmpdir(), "typepeek native cli-"));
+
+    const nativeSpecifier = localPackageSpecifier(
+      nodePath.resolve(nativePackage)
+    );
+
     await writeFile(
       nodePath.join(workspace, "package.json"),
       JSON.stringify({
         dependencies: {
-          [nativeName]: localPackageSpecifier(nodePath.resolve(nativePackage)),
+          [nativeName]: nativeSpecifier,
           typepeek: localPackageSpecifier(nodePath.resolve(launcherPackage)),
         },
+        // npm may already have this version. Always use the tarball under test.
+        overrides: { [nativeName]: nativeSpecifier },
         private: true,
       })
     );
@@ -74,11 +81,7 @@ describe
             "@ueberbrot/typepeek-*",
             `!${nativeName}`,
           ],
-          overrides: {
-            [nativeName]: localPackageSpecifier(
-              nodePath.resolve(nativePackage)
-            ),
-          },
+          overrides: { [nativeName]: nativeSpecifier },
           // `pnpm exec` would otherwise reinstall and remove the target package below.
           verifyDepsBeforeRun: false,
         })

@@ -24,7 +24,14 @@ runMain(
       rootManifest
     );
 
-    for (const name of Object.keys(root.optionalDependencies)) {
+    for (const [name, range] of Object.entries(root.optionalDependencies)) {
+      // Changesets packs with npm, which publishes `workspace:` ranges unchanged.
+      if (range !== root.version) {
+        return yield* Effect.die(
+          new Error(`${name} must be pinned to ${root.version}, not ${range}`)
+        );
+      }
+
       const directory = path.join("packages", path.basename(name));
 
       const manifestText = yield* fs.readFileString(
