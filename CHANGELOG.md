@@ -1,5 +1,11 @@
 # typepeek
 
+## 0.7.1
+
+### Patch Changes
+
+- [#85](https://github.com/ueberBrot/typepeek/pull/85) [`d014364`](https://github.com/ueberBrot/typepeek/commit/d0143645cde97c50e5d71355b86f2b8af8a9376d) - Fix the installation with npm. Version 0.7.0 was published with `workspace:*` instead of real versions for its platform packages, so npm rejected it and Bun skipped the prebuilt binaries.
+
 ## 0.7.0
 
 ### Minor Changes

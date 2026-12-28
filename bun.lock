@@ -42,60 +42,60 @@
         "vitest": "5.1.2",
       },
       "optionalDependencies": {
-        "@ueberbrot/typepeek-darwin-arm64": "0.7.0",
-        "@ueberbrot/typepeek-darwin-x64": "0.7.0",
-        "@ueberbrot/typepeek-linux-arm64-gnu": "0.7.0",
-        "@ueberbrot/typepeek-linux-arm64-musl": "0.7.0",
-        "@ueberbrot/typepeek-linux-x64-gnu": "0.7.0",
-        "@ueberbrot/typepeek-linux-x64-musl": "0.7.0",
-        "@ueberbrot/typepeek-win32-x64": "0.7.0",
+        "@ueberbrot/typepeek-darwin-arm64": "0.7.1",
+        "@ueberbrot/typepeek-darwin-x64": "0.7.1",
+        "@ueberbrot/typepeek-linux-arm64-gnu": "0.7.1",
+        "@ueberbrot/typepeek-linux-arm64-musl": "0.7.1",
+        "@ueberbrot/typepeek-linux-x64-gnu": "0.7.1",
+        "@ueberbrot/typepeek-linux-x64-musl": "0.7.1",
+        "@ueberbrot/typepeek-win32-x64": "0.7.1",
       },
     },
     "packages/typepeek-darwin-arm64": {
       "name": "@ueberbrot/typepeek-darwin-arm64",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-darwin-x64": {
       "name": "@ueberbrot/typepeek-darwin-x64",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-arm64-gnu": {
       "name": "@ueberbrot/typepeek-linux-arm64-gnu",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-arm64-musl": {
       "name": "@ueberbrot/typepeek-linux-arm64-musl",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-x64-gnu": {
       "name": "@ueberbrot/typepeek-linux-x64-gnu",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-linux-x64-musl": {
       "name": "@ueberbrot/typepeek-linux-x64-musl",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "dependencies": {
         "tsrs": "7.1.0",
       },
     },
     "packages/typepeek-win32-x64": {
       "name": "@ueberbrot/typepeek-win32-x64",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "dependencies": {
         "tsrs": "7.1.0",
       },
