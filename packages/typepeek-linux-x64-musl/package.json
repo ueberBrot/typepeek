@@ -1,6 +1,6 @@
 {
   "name": "@ueberbrot/typepeek-linux-x64-musl",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Typepeek AOT binaries for linux-x64-musl.",
   "license": "ISC",
   "repository": {

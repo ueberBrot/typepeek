@@ -1,6 +1,6 @@
 {
   "name": "typepeek",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Describe the TypeScript-visible Public Interface of Inspectable Modules.",
   "license": "ISC",
   "repository": {
@@ -77,13 +77,13 @@
     "vitest": "5.1.2"
   },
   "optionalDependencies": {
-    "@ueberbrot/typepeek-darwin-arm64": "0.7.0",
-    "@ueberbrot/typepeek-darwin-x64": "0.7.0",
-    "@ueberbrot/typepeek-linux-arm64-gnu": "0.7.0",
-    "@ueberbrot/typepeek-linux-arm64-musl": "0.7.0",
-    "@ueberbrot/typepeek-linux-x64-gnu": "0.7.0",
-    "@ueberbrot/typepeek-linux-x64-musl": "0.7.0",
-    "@ueberbrot/typepeek-win32-x64": "0.7.0"
+    "@ueberbrot/typepeek-darwin-arm64": "0.7.1",
+    "@ueberbrot/typepeek-darwin-x64": "0.7.1",
+    "@ueberbrot/typepeek-linux-arm64-gnu": "0.7.1",
+    "@ueberbrot/typepeek-linux-arm64-musl": "0.7.1",
+    "@ueberbrot/typepeek-linux-x64-gnu": "0.7.1",
+    "@ueberbrot/typepeek-linux-x64-musl": "0.7.1",
+    "@ueberbrot/typepeek-win32-x64": "0.7.1"
   },
   "engines": {
     "node": ">=24.22.1 <25"

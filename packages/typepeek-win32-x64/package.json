@@ -1,6 +1,6 @@
 {
   "name": "@ueberbrot/typepeek-win32-x64",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Typepeek AOT binaries for win32-x64.",
   "license": "ISC",
   "repository": {
