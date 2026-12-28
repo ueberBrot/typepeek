@@ -5,6 +5,7 @@
   // roots cover build adapters and repository-only executables.
   "entry": [
     "scripts/build-aot.ts",
+    "scripts/publish-native-packages.ts",
     "scripts/verify-native-packages.ts",
     "tests/effect-diagnostics.ts",
     "tests/benchmark-package-smoke.ts",
